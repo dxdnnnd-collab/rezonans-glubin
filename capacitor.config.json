@@ -1,0 +1,6 @@
+{
+  "appId": "com.rezonans.glubin",
+  "appName": "Резонанс Глубин",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
