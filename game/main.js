@@ -15,14 +15,14 @@ while(S.ms.length<3)S.ms.push(newM(S.ms.map(m=>m.k)));
 const dt0=Math.min((Date.now()-S.t)/1000,14400);OFF=ips()*dt0*afkRate();if(OFF>1){add(OFF);setTimeout(()=>msg('Пока вас не было: +'+fmt(OFF),true),500)}else OFF=0;
 const td=new Date().toDateString();if(S.day!==td){S.streak=S.day===new Date(Date.now()-864e5).toDateString()?Math.min(S.streak+1,7):1;S.day=td}
 dayKeys();Ads.banner();nx();render();loadTop();const b=$('boot');if(b)b.remove();
-let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.05);last=t;try{step(dt);draw(t)}catch(e){window.onerror&&window.onerror(String(e.message||e),'engine.js',0)}requestAnimationFrame(loop)}requestAnimationFrame(loop);
-let cn=0;setInterval(()=>{const d=new Date();$('clk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('cn').innerHTML=ic('coin')+' '+fmt(S.c);$('sn').innerHTML=ic('gem')+' '+S.sp;
-const nm=Math.floor((Date.now()%86400000));const left=(864e5-((Date.now()-d.getTimezoneOffset()*-60000)%864e5)+0)/1000;$('gt').innerHTML=canClaim()?'<b class=dt>!</b>':'';const mid=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d;$('gift').childNodes.forEach(()=>{});
+let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.05);last=t;try{step(dt);drawScene(t)}catch(e){window.onerror&&window.onerror(String(e.message||e),'scene.js',0)}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+let cn=0;setInterval(()=>{const d=new Date();$('clk').innerHTML=ic('clock')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('cn').innerHTML=ic('coin')+' '+fmt(S.c);$('sn').innerHTML=ic('gem')+' '+S.sp;
+const mid=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d;$('gift').innerHTML=ic('gift')+fmtT(mid/1000)+(canClaim()?'<b class=dt>!</b>':'');
 $('depth').innerHTML='Глубина:<br><b>'+S.sh.length+'/'+MAXS+'</b>';
-const lf=Math.max(0,(S.be-Date.now())/1000);$('x2').innerHTML=lf>0?'×'+S.bm+' '+fmtT(lf):'Реклама ×2';
+const lf=Math.max(0,(S.be-Date.now())/1000);$('x2').innerHTML=ic('tv')+' '+(lf>0?'×'+S.bm+' '+fmtT(lf):'×2');
 if(R.v>0&&Date.now()-R.last>4000){R.v--;R.last=Date.now()}
 if(document.visibilityState==='visible'){S.pt++;S.ptw++;dayKeys()}
 if(++cn%10===0){A.forEach((a,i)=>{if(!S.ac.includes(i)&&a.f()){S.ac.push(i);refresh();msg('Награда: '+a.n,true);sfx('claim');vib([20,40,20])}});render();save();if(cn%600===0){sub2();loadTop()}}
-if(cn%10===0&&(MD==='sell'||MD==='gift')){const sc2=$('mb').scrollTop;const r=mdContent(MD);$('mb').innerHTML=r[1];$('mb').scrollTop=sc2}},100);
+if(cn%10===0&&(MD==='sell'||MD==='gift')){const sc2=$('mb').scrollTop;const r=mdContent(MD);$('mb').innerHTML=r[1];$('mb').scrollTop=sc2}},1000/10);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();sub2()}else{const dt=Math.min((Date.now()-S.t)/1000,14400);if(dt>10){OFF=ips()*dt*afkRate();add(OFF);msg('Пока вас не было: +'+fmt(OFF),true)}}})}
 main().catch(e=>{const b=$('boot');if(b){b.style.display='flex';b.textContent='Ошибка запуска: '+(e&&e.message||e)}});
