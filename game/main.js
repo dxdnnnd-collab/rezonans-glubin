@@ -189,4 +189,6 @@ async function main(){
   setInterval(tick,250);
   loadTop();
   $('boot')?.remove();
+  // The first offline install should not compete with the scene for bandwidth.
+  webApp.register();
 }

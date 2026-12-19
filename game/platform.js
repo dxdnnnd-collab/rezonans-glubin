@@ -210,6 +210,5 @@ const webApp = (() => {
       '<p class="mu" id="offline-status">'+status+'</p>'+
       '<button class="btn g w" id="reload-game" data-a="reload-game" '+(newVersion?'':'hidden')+'>Сохранить и перезапустить</button></section>';
   }
-  addEventListener('load',register,{once:true});
-  return {settings};
+  return {settings,register};
 })();

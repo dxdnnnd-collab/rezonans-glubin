@@ -16,7 +16,6 @@ return _act(a,el)};
 function fmtHMS(s){s=Math.max(0,s|0);return String(s/3600|0).padStart(2,'0')+':'+String((s%3600)/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function afkShow(v,away){const el=$('afk');if(!el)return;const rate=v/away*3600;$('afkv').textContent='+'+fmt(rate);$('afkt').textContent=fmtHMS(away);$('afkm').textContent='+'+fmt(rate/60);$('afkc').textContent='+'+fmt(v);$('afkbar').style.width=Math.min(100,away/144)+'%';el.style.display='flex';sfx('claim')}
 function ibox(b,w,h,f){const bw=b[2]-b[0],bh=b[3]-b[1];return `left:${b[0]/w*100}%;top:${b[1]/h*100}%;width:${bw/w*100}%;height:${bh/h*100}%;background:url(${RAW}${f}) ${b[0]/(w-bw)*100}% ${b[1]/(h-bh)*100}%/${w/bw*100}% ${h/bh*100}% no-repeat`}
-function imgOk(u){return new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=u})}
 const TBX=[[36,16,274,96],[284,20,534,94],[550,20,776,94],[790,20,1054,94]],NVX=[[48,4,238,114],[240,8,452,114],[456,8,632,114],[636,8,848,114],[850,8,1062,114]];
 async function patchUI(){const V='',st=document.createElement('style');
 st.textContent=`#clk .ic{width:24px;height:24px}.gearimg{width:100%;height:100%;object-fit:contain}.afkc{position:relative;width:100%;max-width:360px;background:linear-gradient(#18285a,#0e1838);border:3px solid #3d5190;border-radius:14px;padding:46px 12px 12px;box-shadow:0 0 0 2px #8a6a2a}.afkbn{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:78%}.afkx{position:absolute;top:-14px;right:-10px;width:38px}.afkbd{display:flex;align-items:center;gap:8px}.afka{width:38%}.afkr{flex:1;text-align:center}.afkv{font-size:28px;font-weight:900;color:#4ee59a}.afkbarw{height:12px;background:#0006;border:2px solid #3d5190;border-radius:8px;overflow:hidden;margin:8px 0}.afkbarw i{display:block;height:100%;background:linear-gradient(#ffd75a,#e09b00)}.afkl{display:flex;justify-content:space-between;font-size:12px;color:#a9b6e0;border-top:1px solid #3d5190;padding-top:6px}.afkcol{text-align:center;font-size:20px;margin:6px 0}.afkbtn{display:block;width:70%;margin:6px auto}`;document.head.appendChild(st);
@@ -24,16 +23,20 @@ for (const [id,file,boxes,width,height] of [
   ['subt','tabs_top.png',TBX,1080,108],
   ['nav','nav_bottom.png',NVX,1084,132]
 ]){
-  if(!await imgOk(RAW+file))continue;
+  const atlas=await ldImg(file);
+  if(!atlas)continue;
+  const asset=file+new URL(atlas.src).search;
   const bar=$(id);
-  bar.style.background=`url(${RAW}${file}) 0 0/100% 100%`;
+  bar.style.background=`url(${RAW}${asset}) 0 0/100% 100%`;
   bar.classList.add('atlas');
   bar.querySelectorAll('button').forEach((button,i)=>{
     button.setAttribute('aria-label',button.textContent.trim());
-    button.style.cssText=ibox(boxes[i],width,height,file);
+    button.style.cssText=ibox(boxes[i],width,height,asset);
   });
 }
-if(await imgOk(RAW+'gear.png'+V)){const g=document.querySelector('.gear');g.innerHTML=`<img class=gearimg src='${RAW}gear.png${V}'>`;g.style.border='0';g.style.background='none';g.style.width='44px';g.style.height='44px'}
-if(await imgOk(RAW+'afk_banner.png'+V)){const d=document.createElement('div');d.id='afk';d.className='md';d.style.display='none';d.innerHTML=`<div class=afkc><img class=afkbn src='${RAW}afk_banner.png${V}'><img class=afkx role=button alt="Закрыть" data-a=afkx src='${RAW}afk_x.png${V}'><div class=afkbd><img class=afka src='${RAW}afk_art.png${V}'><div class=afkr><div class=afkv><span id=afkv></span> ${ic('coin')} / ч</div><div class=mu>Пассивный заработок</div></div></div><div class=afkbarw><i id=afkbar></i></div><div class=afkl><span>Время отсутствия: <b id=afkt></b></span><span><b id=afkm></b> / мин</span></div><div class=afkcol>Собрано: <b id=afkc style='color:#ffd75a'></b></div><img class=afkbtn role=button alt="Забрать" data-a=afkx src='${RAW}afk_btn.png${V}'><button class='btn g w' data-a='afk2'>${Ads.browserBonus()?'Удвоить доход':'Ещё ×2 за рекламу'}</button></div>`;document.body.appendChild(d)}
+const gear=await ldImg('gear.png');
+if(gear){const g=document.querySelector('.gear');g.innerHTML=`<img class=gearimg src='${gear.src}' alt=''>`;g.style.border='0';g.style.background='none';g.style.width='44px';g.style.height='44px'}
+const afkBanner=await ldImg('afk_banner.png');
+if(afkBanner){const d=document.createElement('div');d.id='afk';d.className='md';d.style.display='none';d.innerHTML=`<div class=afkc><img class=afkbn src='${afkBanner.src}'><img class=afkx role=button alt="Закрыть" data-a=afkx src='${RAW}afk_x.png${V}'><div class=afkbd><img class=afka src='${RAW}afk_art.png${V}'><div class=afkr><div class=afkv><span id=afkv></span> ${ic('coin')} / ч</div><div class=mu>Пассивный заработок</div></div></div><div class=afkbarw><i id=afkbar></i></div><div class=afkl><span>Время отсутствия: <b id=afkt></b></span><span><b id=afkm></b> / мин</span></div><div class=afkcol>Собрано: <b id=afkc style='color:#ffd75a'></b></div><img class=afkbtn role=button alt="Забрать" data-a=afkx src='${RAW}afk_btn.png${V}'><button class='btn g w' data-a='afk2'>${Ads.browserBonus()?'Удвоить доход':'Ещё ×2 за рекламу'}</button></div>`;document.body.appendChild(d)}
 setCel();setInterval(setCel,30000)}
 const _bu=buildUI;buildUI=function(){_bu();return patchUI()};

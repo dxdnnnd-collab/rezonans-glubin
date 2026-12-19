@@ -9,13 +9,20 @@ const SPNR=[264,62,336,159],UPNR=[115,221,1018,390];
 const RAR=[['Обычное',[.1,3.5],'#9aa6c8'],['Редкое',[.5,4],'#6fa8ff'],['Эпическое',[1,5],'#c06bff'],['Легендарное',[1.2,7],'#ffb12b']];
 // Load local assets directly in Safari and in the Capacitor WebView. The
 // service worker owns persistence, so no object URLs or duplicate caches.
-function ldImg(file) {
-  return new Promise(resolve=>{
-    const image=new Image();
-    image.onload=()=>resolve(image);
-    image.onerror=()=>resolve(null);
-    image.src=RAW+file;
-  });
+async function ldImg(file) {
+  // A failed HTTP response can be kept in an image cache. Change only the
+  // retry URL and keep the original path for offline and packaged assets.
+  for(let attempt=0;attempt<3;attempt++){
+    if(attempt)await new Promise(resolve=>setTimeout(resolve,attempt===1?300:900));
+    const image=await new Promise(resolve=>{
+      const asset=new Image();
+      asset.onload=()=>resolve(asset);
+      asset.onerror=()=>resolve(null);
+      asset.src=RAW+file+(attempt?'?retry='+attempt:'');
+    });
+    if(image||isNative)return image;
+  }
+  return null;
 }
 function setProg(n,total) {
   const bar=$('progress');
