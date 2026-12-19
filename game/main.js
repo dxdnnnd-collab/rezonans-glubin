@@ -1,12 +1,11 @@
-function ldImg(n){return new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=RAW+n+'?v='+Math.floor(Date.now()/3600000)})}
-function keyBg(im){const c=document.createElement('canvas'),w=c.width=im.naturalWidth,h=c.height=im.naturalHeight,x=c.getContext('2d');x.drawImage(im,0,0);let d;try{d=x.getImageData(0,0,w,h)}catch(e){return c}const a=d.data;if(a[3]<10)return c;
-const ok=p=>{const i=p*4,r=a[i],g=a[i+1],b=a[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mn>=205&&mx-mn<=10};const seen=new Uint8Array(w*h),st=new Int32Array(w*h);let sp=0;const push=p=>{if(!seen[p]&&ok(p)){seen[p]=1;st[sp++]=p}};
-for(let i=0;i<w;i++){push(i);push((h-1)*w+i)}for(let j=0;j<h;j++){push(j*w);push(j*w+w-1)}
-while(sp){const p=st[--sp];a[p*4+3]=0;const px=p%w;if(px>0)push(p-1);if(px<w-1)push(p+1);if(p>=w)push(p-w);if(p<w*(h-1))push(p+w)}x.putImageData(d,0,0);return c}
-async function loadAssets(){const L=[['sheet','sheet.png'],['crew','crew.png'],['ores','ores.png'],['light','light.png'],['creww','creww.png'],['Runs','Runs.png'],['Runes','Runes.png'],['RunsKnight','RunsKnight.png']];let n=0;
-await Promise.all(L.map(async p=>{const im=await ldImg(p[1]);if(im)SHT[p[0]]=keyBg(im);n++;const b=$('boot');if(b)b.textContent='Загрузка картинок '+n+'/'+L.length}))}
-function nugget(){const n=document.createElement('button');n.className='nug';n.innerHTML=ic('gem');n.style.left=(5+Math.random()*80)+'%';n.style.top=(25+Math.random()*50)+'%';n.onclick=()=>{n.remove();S.gc++;vib(40);sfx('nug');if(Math.random()<.55){S.fm=7;S.fe=Date.now()+30000;msg('Золотая лихорадка! ×7 на 30 сек',true)}else{const q=Math.max(ips(),1)*900;add(q);msg('Самородок! +'+fmt(q),true)}};$('mw').appendChild(n);setTimeout(()=>n.remove(),9000)}
-function nx(){setTimeout(()=>{nugget();nx()},(evi()===1?8:(40+Math.random()*40))*1000)}
+let lastNugget=0,nuggetDelay=0;
+function checkNugget(now) {
+  if(!lastNugget||now-lastNugget>=(evi()===1?8000:nuggetDelay)){
+    if(lastNugget&&!MD&&!dg&&!adBusy&&$('dlg').style.display!=='flex')nugget();
+    lastNugget=now;
+    nuggetDelay=(40+Math.random()*40)*1000;
+  }
+}
 function dayKeys(){
   const now=new Date(),day=now.toDateString();
   const monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7);
@@ -34,22 +33,160 @@ function countPlayTime(){
     if(day===S.dk)S.pt+=elapsed;
     if(week===S.wk)S.ptw+=elapsed;
   }
-  playStart=document.hidden?null:now;
+  playStart=paused?null:now;
 }
 function canClaim(){const dm=S.pt/60,wm=S.ptw/60;return DAILY.some((r,i)=>dm>=r.m&&!S.dcl.includes(i))||WEEKLY.some((r,i)=>wm>=r.m&&!S.wcl.includes(i))}
-async function main(){buildUI();
-await loadAssets();await loadCust();refresh();ST.forEach(s=>{if(S.up[s[0]]==null)S.up[s[0]]=0});
-while(S.ms.length<3)S.ms.push(newM(S.ms.map(m=>m.k)));
-const dt0=Math.min((Date.now()-S.t)/1000,14400);OFF=ips()*dt0*afkRate();if(OFF>1){add(OFF);setTimeout(()=>msg('Пока вас не было: +'+fmt(OFF),true),500)}else OFF=0;
-countPlayTime();
-dayKeys();setTimeout(Ads.banner,6000);nx();render();loadTop();const b=$('boot');if(b)b.remove();
-let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.05);last=t;if(document.hidden){requestAnimationFrame(loop);return}try{step(dt);drawScene(t)}catch(e){console.error(e);msg('Ошибка отрисовки шахты',false);return}requestAnimationFrame(loop)}requestAnimationFrame(loop);
-let cn=0;setInterval(()=>{const d=new Date();$('clk').innerHTML=ic('clock')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('cn').innerHTML=ic('coin')+' '+fmt(S.c);$('sn').innerHTML=ic('gem')+' '+S.sp;
-const mid=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d;$('gift').innerHTML=ic('gift')+fmtT(mid/1000)+(canClaim()?'<b class=dt>!</b>':'');
-$('depth').textContent='Глубина '+S.sh.length+'/'+MAXS;
-const lf=Math.max(0,(S.be-Date.now())/1000);$('x2').innerHTML=ic('tv')+' '+(lf>0?'×'+S.bm+' '+fmtT(lf):'×2');
-if(R.v>0&&Date.now()-R.last>4000){R.v--;R.last=Date.now()}
-countPlayTime();if(document.hidden)return;
-if(++cn%10===0){if(cn%600===10)setCel();A.forEach((a,i)=>{if(!S.ac.includes(i)&&a.f()){S.ac.push(i);refresh();msg('Награда: '+a.n,true);PQ.push(['Достижение',esc7(a.n)+' · +1% к доходу']);sfx('claim');vib([20,40,20])}});render();save();if(cn%600===0){sub2();loadTop()}}
-if(cn%10===0&&(MD==='sell'||MD==='gift')){const sc2=$('mb').scrollTop;const r=mdContent(MD);$('mb').innerHTML=r[1];$('mb').scrollTop=sc2}},1000/10);
-document.addEventListener('visibilitychange',()=>{countPlayTime();if(document.hidden){save();sub2()}else{const dt=Math.min((Date.now()-S.t)/1000,14400);if(dt>10){OFF=ips()*dt*afkRate();add(OFF);msg('Пока вас не было: +'+fmt(OFF),true);save()}}})}
+
+// A native activity, pagehide and visibilitychange can all report one pause.
+// Count it once and keep rewarded video time out of the game clock.
+const bootAt=Date.now();
+let paused=true,awaySince=0,pageAway=false,nativeAway=false,adPlaying=false;
+let nextFrame=0,previousFrame=0,lastSecond=-1,nextSync=0,pendingAway=0;
+function settleAbsence(start,finish) {
+  const seconds=Math.min(14400,(finish-start)/1000);
+  if(!Number.isFinite(seconds)||seconds<=10)return;
+  R.v=0;
+  const value=offlineIncome(start,seconds);
+  if(!(value>0))return;
+  add(value);
+  OFF=value;
+  pendingAway=seconds;
+  msg('За время отсутствия получено '+fmt(value)+' монет',true);
+}
+function showAbsence(){
+  if(!pendingAway||MD||dg||adBusy||$('dlg').style.display==='flex')return;
+  if(OFF&&$('afk'))afkShow(OFF,pendingAway);
+  pendingAway=0;
+}
+function updateVisibility() {
+  const wasPaused=paused;
+  paused=document.hidden||pageAway||nativeAway||adPlaying;
+  if(paused===wasPaused)return;
+  countPlayTime();
+  previousFrame=nextFrame=0;
+  if(paused){
+    awaySince=adPlaying?0:Date.now();
+    pauseAudio();
+    save();
+    if(!adPlaying)sub2();
+  }else{
+    if(awaySince)settleAbsence(awaySince,Date.now());
+    awaySince=0;
+    resumeAudio();
+    save();
+    showAbsence();
+    fitViewport();
+    tick(true);
+  }
+}
+function bindLifecycle(){
+  document.addEventListener('visibilitychange',updateVisibility);
+  addEventListener('pagehide',()=>{pageAway=true;updateVisibility()});
+  addEventListener('pageshow',()=>{pageAway=false;updateVisibility()});
+  if(!isNative)return;
+  const app=window.Capacitor?.Plugins?.App;
+  if(!app?.addListener)return;
+  app.addListener('appStateChange',({isActive})=>{
+    nativeAway=!isActive;
+    updateVisibility();
+  }).catch(()=>{});
+  if(nativePlatform==='android'){
+    app.addListener('backButton',()=>{
+      if(!dismissLayer()&&!adBusy)app.minimizeApp().catch(()=>{});
+    }).catch(()=>{});
+  }
+}
+function dismissLayer(){
+  // Back always chooses cancel for a confirmation, never a purchase or reset.
+  if($('dlg').style.display==='flex')$('dbt').lastElementChild?.click();
+  else if($('afk')?.style.display==='flex')act('afkx');
+  else if(MD)closeM();
+  else if(dg){dg=null;$('mg').style.display='none'}
+  else if(tab!=='m'||sub!=='b'){tab='m';sub='b';$('panel').scrollTop=0;render()}
+  else return false;
+  return true;
+}
+function drawHud(date){
+  function write(id,html){
+    const element=$(id);
+    if(!element||element._hud===html)return;
+    element._hud=html;
+    element.innerHTML=html;
+  }
+  const pad=n=>String(n).padStart(2,'0');
+  const mid=new Date(date.getFullYear(),date.getMonth(),date.getDate()+1)-date;
+  write('clk',ic('clock')+' '+pad(date.getHours())+':'+pad(date.getMinutes()));
+  write('cn',ic('coin')+' '+fmt(S.c));
+  write('sn',ic('gem')+' '+(S.sp<10000?S.sp:fmt(S.sp)));
+  write('rbn',String(S.pc));
+  write('gift',ic('gift')+fmtT(mid/1000)+(canClaim()?'<b class=dt>!</b>':''));
+  write('depth','Глубина '+S.sh.length+'/'+MAXS);
+  const remaining=Math.max(0,(S.be-date)/1000);
+  write('x2',ic('tv')+' '+(remaining>0?'×'+S.bm+' '+fmtT(remaining):'×2'));
+}
+function tick(force=false){
+  if(paused||loadingBackup)return;
+  const now=Date.now(),second=Math.floor(now/1000);
+  countPlayTime();
+  drawHud(new Date(now));
+  showGiftNotice();
+  if(!force&&lastSecond===second)return;
+  lastSecond=second;
+  $('rate').textContent=rateText(ips())+' / с';
+  if(R.v>0&&now-R.last>4000){R.v--;R.last=now}
+  checkNugget(now);
+  showAbsence();
+  A.forEach((a,i)=>{
+    if(S.ac.includes(i)||!a.f())return;
+    S.ac.push(i);refresh();msg('Награда: '+a.n,true);
+    PQ.push(['Достижение',esc7(a.n)+' · +1% к доходу']);
+    sfx('claim');vib([20,40,20]);
+  });
+  const busy=interacting();
+  if(!busy){
+    renderMsg();
+    showRewards();
+    render();
+  }
+  if(!busy&&(MD==='sell'||MD==='gift'||MD==='report')){
+    const body=$('mb'),scroll=body.scrollTop;
+    const html=mdContent(MD)[1];
+    if(body._previous!==html){body.innerHTML=html;body._previous=html;body.scrollTop=scroll}
+  }
+  save();
+  if(now>=nextSync){nextSync=now+60000;sub2();loadTop()}
+}
+function gameLoop(t){
+  if(!paused&&t>=nextFrame-1){
+    const elapsed=previousFrame?Math.min(.5,(t-previousFrame)/1000):0;
+    previousFrame=t;
+    const interval=1000/(S.eco?30:60);
+    nextFrame=nextFrame&&t<nextFrame+interval?nextFrame+interval:t+interval;
+    // Physics and income advance by elapsed time on both 30 and 120 Hz displays.
+    for(let remaining=elapsed;remaining>0;remaining-=.05)step(Math.min(.05,remaining));
+    drawScene(t,elapsed);
+  }
+  requestAnimationFrame(gameLoop);
+}
+async function main(){
+  await Promise.all([buildUI(),loadAssets(),loadCust()]);
+  refresh();
+  restoreFreight();
+  S.ms.forEach(m=>m.n=TP.find(t=>m.k===t.k).n);
+  while(S.ms.length<3)S.ms.push(newM(S.ms.map(m=>m.k)));
+  settleAbsence(S.t,bootAt);
+  nextSync=Date.now()+60000;
+  bindLifecycle();
+  addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&dismissLayer())event.preventDefault();
+  });
+  awaySince=document.hidden?Date.now():0;
+  updateVisibility();
+  if(storageWarning)msg(storageWarning,false);
+  setTimeout(Ads.banner,6000);
+  drawScene(performance.now(),0);
+  requestAnimationFrame(gameLoop);
+  setInterval(tick,250);
+  loadTop();
+  $('boot')?.remove();
+}

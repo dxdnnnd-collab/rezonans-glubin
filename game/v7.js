@@ -1,5 +1,5 @@
 const esc7=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LOG=[],PQ=[];let DLGB=[],LASTTN=null;
+const LOG=[],PQ=[],giftNotices=[];let DLGB=[],LASTTN=null;
 const RSX={inv:true,cat:false,flt:false},CHX={};
 if(!Array.isArray(S.board))S.board=S.board==null?[]:[S.board];
 S.cr=S.cr||{n:1,sp:0,ef:0};S.bsl=S.bsl||1;S.bef=S.bef||0;S.ing=0;S.rc=S.rc||50000;
@@ -7,11 +7,11 @@ S.sh.forEach(s=>{if(s.sw==null)s.sw=0;if(s.m>MAXM)s.m=MAXM});
 
 const shaftPrice=i=>500*Math.pow(9,i),lvBase=i=>30*Math.pow(5,i),LVR=1.32,hireC=(i,m)=>100*Math.pow(5,i)*Math.pow(3,m-1),mgrC=i=>5*shaftPrice(i),rbNeed=()=>2e6*Math.pow(3,S.pc);
 function glob(){return GC.ac}
-function pr(i){const s=S.sh[i];return s.m*.5*lvMult(s.l)*(s.mg?2:1)*stat('eff',i)*pickBoost()}
+function pr(i,boost=pickBoost()){const s=S.sh[i];return s.m*.5*lvMult(s.l)*(s.mg?2:1)*stat('eff',i)*boost}
 function stat(k,i){let p=0;const e=S.eq[i];if(e!=null){const q=rinfo(e);if(q.ps===k)p+=q.pv}const f=boardPower();S.board.forEach(id=>{if(id!=null){const q=rinfo(id);if(q.ps===k)p+=q.pv*f}});return 1+GC[k]+p}
 const boardPower=()=>.4+.005*S.bef;
 const pickBoost=()=>Date.now()<S.mt.pick?2:1;
-function wrate(){return 6*S.wh.l*(S.wh.mg?2:1)*(1+.25*(S.cr.n-1))*(1+.05*S.cr.sp)*(1+.04*S.cr.ef)*pickBoost()}
+function wrate(boost=pickBoost()){return 6*S.wh.l*(S.wh.mg?2:1)*(1+.25*(S.cr.n-1))*(1+.05*S.cr.sp)*(1+.04*S.cr.ef)*boost}
 function stepCR(dt){
   const n=S.cr.n,span=Math.max(1,W-184);
   while(CR.length<n)CR.push({f:0});
@@ -60,10 +60,33 @@ function drops(i,n){
 }
 function grantRune(i){const r=Math.random(),rk=r<.75?0:r<.97?1:2,id=i*3+rk;S.rn[id]=(S.rn[id]||0)+1;const q=rinfo(id);msg('Выпала '+q.name+'!',true);sfx('rune');burst(W*.5,SH+(i+.5)*RH,RCOL[rk],24,140,1);FLASH=.5;vib([30,40,30]);PQ.push(['Выпала руна!',`<div class=tile style='margin:0 auto;width:130px'><img src='${runeImg(id)}'><div><b>${q.name}</b></div></div>`+runeText(id)])}
 function grantMyth(){const k=Math.floor(Math.random()*6);S.myth[k]++;msg('МИФИЧЕСКАЯ РУНА: '+MYTH[k].n+'!',true);sfx('rune');FLASH=1;SHK=12;burst(W*.5,SH+60,MYTH[k].c,60,220,1.4);vib([60,40,60]);PQ.push(['Мифическая руна!',`<div class=tile style='margin:0 auto;width:130px'><img src='${mythImg(k)}'><div style='color:${MYTH[k].c}'><b>${MYTH[k].n}</b></div></div><p>${MYTH[k].d}.</p>`])}
-function dlgInit(){if($('dlg'))return;const d=document.createElement('div');d.id='dlg';d.className='md';d.style.cssText='display:none;z-index:40';d.innerHTML="<div class=mc><div class=mh><b id=dt></b></div><div id=db style='padding:10px 12px;overflow-y:auto;font-size:14px;line-height:1.4'></div><div id=dbt style='display:flex;gap:8px;padding:0 12px 12px'></div></div>";document.body.appendChild(d)}
-function showDlg(t,h,btns){dlgInit();$('dt').innerHTML=t;$('db').innerHTML=h;$('dbt').innerHTML=btns.map((b,i)=>`<button class='btn ${b[1]}' style='flex:1' data-dlg='${i}'>${b[0]}</button>`).join('');DLGB=btns;$('dlg').style.display='flex';sfx('open')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dlg]');if(!b)return;e.stopPropagation();const f=DLGB[+b.dataset.dlg];$('dlg').style.display='none';sfx('close');if(f&&f[2])f[2]()},true);
-setInterval(()=>{const d=$('dlg');if(!document.hidden&&!adBusy&&$('afk')?.style.display!=='flex'&&PQ.length&&d&&d.style.display!=='flex'&&(tab!=='m'||sub!=='b'||MD)){const p=PQ.shift();showDlg(p[0],p[1],[['Продолжить','g']])}},1000);
+function dlgInit(){if($('dlg'))return;const d=document.createElement('div');d.id='dlg';d.className='md';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','dt');d.style.cssText='display:none;z-index:40';d.innerHTML="<div class=mc><div class=mh><b id=dt></b></div><div id=db style='padding:10px 12px;overflow-y:auto;font-size:14px;line-height:1.4'></div><div id=dbt style='display:flex;gap:8px;padding:0 12px 12px'></div></div>";document.body.appendChild(d)}
+function showDlg(t,h,btns){dlgInit();$('dt').innerHTML=t;$('db').innerHTML=h;$('db').scrollTop=0;$('dbt').innerHTML=btns.map((b,i)=>`<button class='btn ${b[1]}' style='flex:1' data-dlg='${i}'>${b[0]}</button>`).join('');DLGB=btns;$('dlg').style.display='flex';sfx('open')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dlg]');if(!b)return;e.stopPropagation();const f=DLGB[+b.dataset.dlg];$('dlg').style.display='none';sfx('close');if(f&&f[2])f[2]();showGiftNotice()},true);
+// Rewards are already credited. Collect repeated notices in a readable list
+// and never interrupt typing, mining, the timing game, or an ad confirmation.
+function showGiftNotice(){
+  if(!giftNotices.length||paused||adBusy||dg||$('dlg')?.style.display==='flex'||$('afk')?.style.display==='flex')return;
+  showDlg('Поздравляем!',giftNotices.shift(),[['Продолжить','g']]);
+}
+function showRewards(){
+  if(paused||adBusy||redeeming||giftNotices.length||dg||!PQ.length||$('afk')?.style.display==='flex')return;
+  if($('dlg')?.style.display==='flex'||['adm','set'].includes(MD)||document.activeElement?.matches('input,select'))return;
+  if(tab==='m'&&sub==='b'&&!MD)return;
+  const items=PQ.splice(0,8);
+  const [title,body]=items[0];
+  const groups=new Map();
+  for(const [name,details] of items){
+    const key=name+'\n'+details;
+    if(!groups.has(key))groups.set(key,{name,details,count:0});
+    groups.get(key).count++;
+  }
+  const list=[...groups.values()].map(item=>
+    '<article class="reward-item"><b>'+item.name+(item.count>1?' ×'+item.count:'')+'</b><div>'+item.details+'</div></article>'
+  ).join('');
+  const actions=PQ.length?[['Далее ('+PQ.length+')','g',showRewards],['Закрыть все','p',()=>PQ.length=0]]:[['Продолжить','g']];
+  showDlg(items.length>1?'Ваши награды':title,items.length>1?list:body,actions);
+}
 function askAd(info){return new Promise(res=>showDlg(Ads.browserBonus()?'Получить бонус?':'Посмотреть рекламу?',info,[['Да','g',()=>res(true)],['Нет','r',()=>res(false)]]))}
 let adBusy=false;
 async function adFlow(info,apply){
@@ -71,8 +94,23 @@ async function adFlow(info,apply){
   adBusy=true;
   try{
     if(!await askAd('<p>Вы получите: '+info+'</p>'))return false;
-    if(!await Ads.rewarded()){
-      msg('Реклама недоступна',false);
+    adPlaying=true;
+    updateVisibility();
+    const request=new AbortController();
+    let earned,loading=false;
+    const timer=setTimeout(()=>{
+      loading=true;
+      showDlg('Загрузка рекламы','<p>Ожидаем ролик…</p>',[['Отмена','p',()=>request.abort()]]);
+    },400);
+    try{earned=await Ads.rewarded(request.signal)}
+    finally{
+      clearTimeout(timer);
+      if(loading)$('dlg').style.display='none';
+      adPlaying=false;
+      updateVisibility();
+    }
+    if(!earned){
+      if(!request.signal.aborted)msg('Ролик не досмотрен или недоступен. Бонус не начислен.',false);
       return false;
     }
     const reward=apply()||info;
@@ -83,9 +121,27 @@ async function adFlow(info,apply){
     return true;
   }finally{adBusy=false}
 }
-function msg(t,ok){if(t&&String(t).indexOf('Пока вас не было')===0&&$('afk')){afkShow(OFF);return}LOG.unshift({t:Date.now(),s:String(t),ok});if(LOG.length>80)LOG.pop();renderMsg()}
-function renderMsg(){const m=$('msg');if(!m)return;const n=Date.now(),L=LOG.filter(l=>n-l.t<8000).slice(0,4);m.innerHTML=L.map(l=>`<div style='color:${l.ok===false?'var(--bad)':'var(--ok)'}'>${esc7(l.s)}</div>`).join('')}
-setInterval(renderMsg,700);
+let noticeTimer;
+function msg(t,ok){
+  LOG.unshift({t:Date.now(),s:String(t),ok});
+  if(LOG.length>80)LOG.pop();
+  const notice=$('notice');
+  if(MD&&notice){
+    clearTimeout(noticeTimer);
+    notice.textContent=t;
+    notice.style.color=ok===false?'var(--bad)':'var(--ok)';
+    notice.hidden=false;
+    noticeTimer=setTimeout(()=>notice.hidden=true,4000);
+  }
+  renderMsg();
+}
+function renderMsg(){
+  const m=$('msg');
+  if(!m)return;
+  const now=Date.now(),recent=LOG.filter(l=>now-l.t<8000).slice(0,4);
+  const html=recent.map(l=>`<div style='color:${l.ok===false?'var(--bad)':'var(--ok)'}'>${esc7(l.s)}</div>`).join('');
+  if(m._last!==html){m.innerHTML=html;m._last=html}
+}
 function logHTML(){const p=n=>String(n).padStart(2,'0');return ['Лог событий',LOG.length?LOG.map(l=>{const d=new Date(l.t);return `<div style='padding:4px 0;border-bottom:1px solid var(--bd2);color:${l.ok===false?'var(--bad)':'var(--tx)'}'><span class=mu>${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}</span> ${esc7(l.s)}</div>`}).join(''):'<p class=mu>Пока пусто</p>']}
 const CATS=[{id:'r',t:'Руны с руды'},{id:'m',t:'Мифические руны'},{id:'s',t:'Индекс продаж'},{id:'a',t:Ads.browserBonus()?'Бонусы':'Бонусы за рекламу'},{id:'e',t:'События и перерождение'}];
 function chancesHTML(){const rows={r:[],m:[],s:[],a:[],e:[]};rows.r.push(['Ранги: Магическая / Редкая / Легендарная','75% / 22% / 3%']);S.sh.forEach((s,i)=>rows.r.push([(i+1)+'. '+NM[i%12],(100*dropRates(i)[0]).toFixed(3)+'% на руду']));
@@ -143,10 +199,11 @@ function rebImg(){return IMG.reb||''}
 function vMore(){const need=rbNeed(),can=S.tot>=need;let h=cd(`<img src='${rebImg()}'>`,'Перерождение','Уровень '+S.pc+'. За забег нужно '+fmt(need)+', сейчас '+fmt(S.tot),'rb',btn('pres',can?'Переродиться':'Не хватает '+fmt(need-S.tot),!can,'p'))+`<div class=bar style='margin:-2px 8px 6px'><i style='width:${Math.min(100,S.tot/need*100)}%'></i></div>`;
 if(OFF>0)h+=cd(ic('clock'),'Оффлайн: +'+fmt(OFF),Ads.browserBonus()?'Удвоить доход':'Удвоить за рекламу',null,btn('off','Ещё ×2',0,'g'));
 h+=cd(ic('tv'),Ads.browserBonus()?'Бонус дохода':'Смотреть рекламу','Бонус ×2 на 2 минуты',null,btn('ad',Ads.browserBonus()?'Получить':'Смотреть',0,'g'));
-h+=`<div class='row v'><b>${ic('trophy')} Достижения ${S.ac.length}/${A.length}</b><small>Каждое даёт +1% ко всему</small></div>`;A.forEach((a,i)=>{h+=`<div class=row><div>${ic(S.ac.includes(i)?'trophy':'lock')} ${a.n}</div><small>+1%</small></div>`});return h}
+h+=`<div class='row v'><b>${ic('trophy')} Достижения ${S.ac.length}/${A.length}</b><small>Каждое даёт +1% к доходу</small></div>`;A.forEach((a,i)=>{h+=`<div class=row><div>${ic(S.ac.includes(i)?'trophy':'lock')} ${a.n}</div><small>+1%</small></div>`});return h}
 function doRebirth(){if(S.tot<rbNeed())return;S.pc++;S.c=0;S.tot=0;S.sh=[{l:1,m:1,mg:0,st:0,sw:0}];S.el={l:1,mg:0};S.wh={l:1,mg:0};S.eq={};S.board=[];E={y:0,d:1,o:0,v:0,w:0};WO=0;WV=0;S.rc=50000;R.v=0;acc=0;OFF=0;const k=Math.floor(Math.random()*6);S.myth[k]++;refresh();sfx('cas');FLASH=1;
 showDlg('Перерождение!',`<p>Уровень перерождения: <b>${S.pc}</b></p><p>+3% к деньгам и удаче<br>Лимит доски: ${Math.min(3,1+S.pc)}/3<br>Получена мифическая руна: <b style='color:${MYTH[k].c}'>${MYTH[k].n}</b></p>`,[['Продолжить','g']])}
-function vTop(){let h=`<div class='row v'><b>Ваше имя в рейтинге</b><input type=text id=nm maxlength=16 value='${S.name.replace(/[^0-9A-Za-zА-Яа-яЁё _.-]/g,'')}' placeholder='Имя (от 2 символов)'>${btn('name','Сохранить',0,'g w')}</div>`;
+function vTop(){let h=`<div class='row v'><b>Ваше имя в рейтинге</b><input type=text id=nm maxlength=16 value='${esc7(nicknameDraft??S.name)}' placeholder='Имя (от 2 символов)'>${btn('name','Сохранить',0,'g w')}</div>`;
+if(TOP.length)h+='<p class="mu rank-help">Нажмите на ник дважды, чтобы скопировать открытые символы ID.</p>';
 TOP.forEach(r=>{
   const id=esc7(rankingId(r)),k=Math.min(Number(r.rank)||4,4)-1;
   h+=`<div class="tprow t${k}" style="${r.me?'filter:brightness(1.3)':''}">
@@ -157,18 +214,23 @@ TOP.forEach(r=>{
 if(!TOP.length)h+='<div class=row>Рейтинг пока недоступен</div>';
 return h}
 function rankingId(r){
-  return r.public_id??r.id??(r.me?S.dev:'•••••'+(r.tail||''));
+  if(r.public_id!=null)return String(r.public_id);
+  if(r.id!=null)return String(r.id);
+  const tail=r.tail||(r.me?S.dev.slice(-5):'');
+  return tail?'…'+tail:'—';
 }
 async function tapNick(rank){
   const r=TOP.find(t=>Number(t.rank)===rank);
   if(!r)return;
   const now=Date.now();
-  if(!LASTTN||LASTTN[0]!==rank||now-LASTTN[1]>500){LASTTN=[rank,now];return}
+  const id=rankingId(r);
+  if(!LASTTN||LASTTN[0]!==rank||now-LASTTN[1]>500||LASTTN[2]!==id){LASTTN=[rank,now,id];return}
   LASTTN=null;
-  const id=String(rankingId(r));
+  if(id==='—')return msg('ID недоступен',false);
   try{
-    await navigator.clipboard.writeText(id);
-    msg(id.startsWith('•')?'Скопирована видимая часть ID':'ID скопирован',true);
+    const partial=id.startsWith('…');
+    await navigator.clipboard.writeText(partial?id.slice(1):id);
+    msg(partial?'Скопирована открытая часть ID':'ID скопирован',true);
   }catch{msg('Не удалось скопировать ID',false)}
 }
 function vMine(){let h=`<div class=seg>${[1,10,'M'].map(m=>`<button data-a='md${m}' class='${mode===m?'on':''}'>${m==='M'?'Макс':'×'+m}</button>`).join('')}</div>`;
@@ -188,13 +250,49 @@ if(k==='qe1')return ['Быстро надеть','<p>Надевает все р�
 if(k==='qe2')return ['Надеть эффективно','<p>Надевает только руны, усиливающие эффективность, добычу и клик. Лучшие руны получают лучшие шахты, остаток идёт на Доску Рун.</p>'];
 if(k==='qe3')return ['Надеть АФК','<p>Надевает только руны АФК дохода и АФК эффективности. Лучшие руны получают лучшие шахты, остаток идёт на Доску Рун.</p>'];
 return _ih7(k)};
-async function redeem(){const code=$('ci').value;if(!code.trim())return;try{const r=await rpc('redeem_code',{p_code:code,p_device:S.dev,p_income:Math.max(ips(),1)});if(!r||!r.ok)return msg({not_found:'Код не найден',expired:'Срок кода истёк',exhausted:'Код уже использован максимальное число раз',already_used:'Вы уже активировали этот код'}[r&&r.error]||'Ошибка',false);
-let t='';if(r.kind==='money'){add(r.amount);t='Монеты: +'+fmt(r.amount)}else if(r.kind==='boost'){S.bm=r.mult;S.be=Date.now()+r.seconds*1000;t='Бонус ×'+r.mult+' на '+Math.round(r.seconds/60)+' мин'}else if(r.kind==='stones'){S.sp+=r.amount;t='Духовные камни: +'+r.amount}else if(r.kind==='potion'){S.pot[r.id]=(S.pot[r.id]||0)+r.count;t='Зелье: '+POT[r.id].n+' ×'+r.count}else{S.uq=1;refresh();t='Руна Лидера: +30% ко всему'}
-sfx('claim');save();msg(t,true);$('ci').value='';closeM();showDlg('Поздравляем!','<p>Код активирован.</p><p><b>Награда:</b> '+t+'</p>',[['Продолжить','g']])}catch(e){msg('Нет интернета',false)}}
+let redeeming=false;
+async function redeem(){
+  const input=$('ci'),code=input?.value.trim();
+  if(redeeming||!code)return;
+  const control=$('mb').querySelector('[data-a="redeem"]');
+  redeeming=true;
+  if(control){control.disabled=true;control.textContent='Проверяем код…'}
+  try{
+    const r=await rpc('redeem_code',{p_code:code,p_device:S.dev,p_income:Math.max(ips(),1)});
+    if(!r?.ok){
+      const errors={not_found:'Код не найден',expired:'Срок кода истёк',exhausted:'Лимит активаций исчерпан',already_used:'Вы уже активировали этот код'};
+      return msg(errors[r?.error]||'Не удалось активировать код',false);
+    }
+    let reward;
+    if(r.kind==='money'&&Number.isFinite(+r.amount)&&+r.amount>0){
+      add(+r.amount);reward='Монеты: +'+fmt(+r.amount);
+    }else if(r.kind==='boost'&&Number.isFinite(+r.mult)&&+r.mult>0&&Number.isFinite(+r.seconds)&&+r.seconds>0){
+      S.bm=+r.mult;S.be=Date.now()+r.seconds*1000;
+      reward='Бонус ×'+S.bm+' на '+fmtT(+r.seconds);
+    }else if(r.kind==='stones'&&Number.isSafeInteger(+r.amount)&&+r.amount>0){
+      S.sp+=+r.amount;reward='Духовные камни: +'+r.amount;
+    }else if(r.kind==='potion'&&Number.isInteger(+r.id)&&POT[+r.id]&&Number.isSafeInteger(+r.count)&&+r.count>0){
+      S.pot[+r.id]=(S.pot[+r.id]||0)+Number(r.count);
+      reward='Зелье: '+POT[+r.id].n+' ×'+r.count;
+    }else if(r.kind==='rune'){
+      S.uq=1;refresh();reward='Руна Лидера: +'+(S.top1?70:30)+'% ко всему';
+    }else return msg('Неизвестная награда. Проверьте версию игры.',false);
+    sfx('claim');save();msg(reward,true);
+    if(input.isConnected){input.value='';if(MD==='set')closeM()}
+    const body='<p>Код активирован.</p><p><b>Награда:</b> '+esc7(reward)+'</p>';
+    giftNotices.push(body);
+    showGiftNotice();
+  }catch{
+    msg('Сервис кодов недоступен. Проверьте подключение.',false);
+  }finally{
+    redeeming=false;
+    if(control){control.disabled=false;control.textContent='Активировать'}
+  }
+}
 function nugget(){const types=['gem','coin','pick'],roll=Math.random(),ty=types[roll<.4?0:roll<.75?1:2],fr=ADB[ty],cvn=document.createElement('canvas');cvn.className='nug';cvn.width=64;cvn.height=64;cvn.style.cssText='width:58px;height:58px;left:-70px;top:'+(18+Math.random()*50)+'%;transition:left 9s linear;filter:drop-shadow(0 0 8px #fff8)';
 const g=cvn.getContext('2d');let k=0;const seq=ty==='gem'?[0,1,2,3]:[0,1,2,1],iv=setInterval(()=>{const r=fr[seq[k++%seq.length]];g.clearRect(0,0,64,64);if(SHT.adb){const s=Math.min(60/r[2],60/r[3]);g.drawImage(SHT.adb,r[0],r[1],r[2],r[3],32-r[2]*s/2,32-r[3]*s/2,r[2]*s,r[3]*s)}},140);
 const info=ty==='gem'?'+1 духовный камень, +1% баланса, продажи ×2 на 10 секунд':ty==='coin'?'+10% баланса, продажи ×2 на 60 секунд':'×2 к добыче руды и скорости рабочих на 5 минут';
-cvn.onclick=async()=>{cvn.remove();clearInterval(iv);await adFlow(info,()=>{S.gc++;sfx('nug');vib(40);if(ty==='gem'){S.sp+=1;add(S.c*.01);S.mt.sell2=Date.now()+10000}else if(ty==='coin'){add(S.c*.1);S.mt.sell2=Date.now()+60000}else{S.mt.pick=Date.now()+300000;refresh()}return 'Получено: '+info})};
+cvn.onclick=async()=>{cvn.remove();clearInterval(iv);await adFlow(info,()=>{S.gc++;sfx('nug');vib(40);if(ty==='gem'){S.sp+=1;add(S.c*.01);S.mt.sell2=Math.max(Date.now(),S.mt.sell2||0)+10000}else if(ty==='coin'){add(S.c*.1);S.mt.sell2=Math.max(Date.now(),S.mt.sell2||0)+60000}else{S.mt.pick=Math.max(Date.now(),S.mt.pick||0)+300000;refresh()}return 'Получено: '+info})};
 $('mw').appendChild(cvn);requestAnimationFrame(()=>{cvn.style.left='100%'});setTimeout(()=>{cvn.remove();clearInterval(iv)},9500)}
 const _act7=act;act=async function(a,el){const x=a.split(':'),y=x[1],i=+y,fin=()=>{save();render()};
 if((x[0]==='nv'||x[0]==='sb')&&$('panel'))$('panel').scrollTop=0;
@@ -221,10 +319,26 @@ if(x[0]==='re'){
   refresh();sfx('claim');closeM();fin();return;
 }
 if(x[0]==='ru'){if(y[0]==='b')S.board[+y.slice(1)]=null;else delete S.eq[y];refresh();closeM();fin();return}
-if(a==='ad'){await adFlow('×2 к доходу на 2 минуты',()=>{S.bm=2;S.be=Date.now()+120000;return 'Получено: ×2 к доходу на 2 минуты'});return}
-if(a==='off'){if(OFF>0)await adFlow('+'+fmt(OFF)+' монет (удвоение дохода за отсутствие)',()=>{const v=OFF;add(v);OFF=0;return 'Получено: +'+fmt(v)+' монет'});fin();return}
-if(a==='afk2'){$('afk').style.display='none';if(OFF>0)await adFlow('+'+fmt(OFF)+' монет (удвоение дохода за отсутствие)',()=>{const v=OFF;add(v);OFF=0;return 'Получено: +'+fmt(v)+' монет'});return}
-if(a==='pres'){if(S.tot>=rbNeed()&&confirm('Переродиться? Шахты и монеты сбросятся, останутся руны и улучшения.')){doRebirth();fin()}return}
+if(a==='ad'){
+  if(S.be>Date.now()&&S.bm>=2){
+    showDlg('Бонус уже действует','Доход ×'+S.bm+' ещё '+fmtT((S.be-Date.now())/1000)+'.',[['Продолжить','g']]);
+    return;
+  }
+  await adFlow('×2 к доходу на 2 минуты',()=>{S.bm=2;S.be=Date.now()+120000;return 'Получено: ×2 к доходу на 2 минуты'});return}
+if(a==='off'||a==='afk2'){
+  if(a==='afk2')$('afk').style.display='none';
+  const value=OFF;
+  if(value>0)await adFlow('+'+fmt(value)+' монет (удвоение дохода за отсутствие)',()=>{
+    add(value);OFF=Math.max(0,OFF-value);return 'Получено: +'+fmt(value)+' монет';
+  });
+  return;
+}
+if(a==='pres'){
+  if(S.tot>=rbNeed())showDlg('Переродиться?',infoHTML('rb')[1],[
+    ['Переродиться','g',()=>{doRebirth();fin()}],['Отмена','p']
+  ]);
+  return;
+}
 return _act7(a,el)};
 const carrierFrames=[[2,4,294,275],[303,1,288,278],[596,1,298,278],[898,0,290,279]];
 function fixPush(){
@@ -255,9 +369,11 @@ while(sp){const p=st[--sp];a[p*4+3]=0;const px=p%w;if(px>0)push(p-1);if(px<w-1)p
 defr(a,w,h,i=>dist(i/4)<2800,1);x.putImageData(d,0,0);return c}
 const _pa7=postAssets;postAssets=function(){fixPush();_pa7()};
 async function patch7(){const top=$('top');if(top&&!$('rbc')){const c=document.createElement('div');c.id='rbc';c.className='chip';c.innerHTML="<img id=rbi style='width:26px;height:26px;object-fit:contain'><span id=rbn>"+S.pc+"</span>";top.querySelector('.chip').after(c)}
-const mw=$('mw');if(mw&&!$('gup')){mw.insertAdjacentHTML('beforeend',"<button id=gup class=arrbtn data-a=gup style='top:70px'><i class='tri up'></i></button><button id=gdn class=arrbtn data-a=gdn style='top:4px'><i class='tri dn'></i></button><button id=logb class=btn data-a=lg style='position:absolute;right:6px;bottom:6px;padding:2px 8px;font-size:11px;z-index:3'>Лог</button>")}
-dlgInit();const st=document.createElement('style');st.textContent="#x2{top:34px!important}#depth{left:6px!important;top:auto!important;bottom:6px;width:auto!important;padding:3px 8px!important;font-size:12px!important;white-space:nowrap}#depth br{display:none}#depth b{font-size:13px!important;margin-left:4px}#msg{min-height:38px;line-height:1.25;padding:2px 8px}#msg div{font-size:12px}#gift{transition:transform .3s,opacity .3s}#mw.gh #gift{transform:translateY(-90px);opacity:0;pointer-events:none}.arrbtn{position:absolute;left:6px;width:56px;height:18px;border:2px solid var(--bd);border-radius:8px;background:rgba(10,16,48,.85);padding:0;z-index:3;display:flex;align-items:center;justify-content:center}.tri{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent}.tri.up{border-bottom:9px solid var(--ac)}.tri.dn{border-top:9px solid var(--ac)}#mw.gh #gup{display:none}#mw:not(.gh) #gdn{display:none}.nk{font-size:13px}.idl{font-size:10px;opacity:.75}.hdrow{display:flex;align-items:center;justify-content:space-between}";document.head.appendChild(st);
+const mw=$('mw');
+if(mw&&!$('gup')){
+  mw.insertAdjacentHTML('beforeend',`<button id=gup aria-label="Скрыть награды" class=arrbtn data-a=gup><i class='tri up'></i></button><button id=gdn aria-label="Показать награды" class=arrbtn data-a=gdn><i class='tri dn'></i></button>`);
+}
+dlgInit();
 const im=await ldImg('Rebirt.png');if(im){SHT.reb=im;const c=cropC('reb',[181,187,940,883],64);if(c){IMG.reb=c.toDataURL();const e=$('rbi');if(e)e.src=IMG.reb}}
 const fs=await ldImg('sistem_settings.jpg'),fa=await ldImg('Sistem_awards_panel.jpg');let css='';if(fs){SHT.fs=fs;css+='#md[data-k=set] .mc{border-image:url('+cropC('fs',[22,80,628,1144],500).toDataURL()+') 12 fill/14px stretch!important}'}if(fa){SHT.fa=fa;css+='#md[data-k=gift] .mc{border-image:url('+cropC('fa',[22,100,628,708],500).toDataURL()+') 14 fill/14px stretch!important}'}if(css){const s2=document.createElement('style');s2.textContent=css;document.head.appendChild(s2)}}
-const _bu7=buildUI;buildUI=function(){_bu7();patch7().catch(console.error)};
-setInterval(()=>{const e=$('rbn');if(e)e.textContent=S.pc},1000);
+const _bu7=buildUI;buildUI=function(){return Promise.all([_bu7(),patch7()])};

@@ -148,3 +148,118 @@ body {
 #loading {font-size:14px;color:#c8d6ff}
 .install {padding:12px;margin-block:12px;background:#1d2f7033;border:1px solid var(--bd2);border-radius:12px}
 .install p {line-height:1.45}
+
+/* Controls stay outside the scrollable ore veins, even on a short screen. */
+#mw { height:clamp(140px,calc(var(--game-height)*.365),302px) }
+#mineTools {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  flex:none; min-height:40px; padding:2px 7px;
+  border-top:2px solid #805433; border-bottom:2px solid #533423;
+  background:linear-gradient(#251e24,#110f17);color:#ffe7ba;
+}
+#mineTools #depth {
+  border:0; background:none; white-space:nowrap; width:auto; padding:2px; font-size:12px;
+}
+#mineTools button{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px;
+  border-radius:9px; font:700 13px system-ui; padding:2px 10px;
+  background:linear-gradient(#2a4179,#152443);border:1px solid #637aba;color:#fff;
+}
+#mineTools #shift {color:#ffe493;border-color:#8f6b38;background:linear-gradient(#493324,#2b1e19)}
+#mineTools #shift span:last-child {font-size:19px;line-height:1}
+#rate {font-variant-numeric:tabular-nums}
+#x2{top:34px}
+#msg div{font-size:12px}
+#gift{transition:transform .3s,opacity .3s}
+#mw.gh #gift{transform:translateY(-100px);opacity:0;pointer-events:none;visibility:hidden}
+.arrbtn{position:absolute;left:6px;width:56px;border:2px solid var(--bd);border-radius:8px;background:rgba(10,16,48,.85);padding:0;z-index:3;display:flex;align-items:center;justify-content:center}
+.tri{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent}
+.tri.up{border-bottom:9px solid var(--ac)}
+.tri.dn{border-top:9px solid var(--ac)}
+#mw #gdn{top:5px}
+#mw.gh #gup,#mw:not(.gh) #gdn{display:none}
+.nk{font-size:13px}
+.idl{font-size:10px;opacity:.75}
+.hdrow{display:flex;align-items:center;justify-content:space-between}
+#app .row.attention{outline:2px solid #ffd965;outline-offset:-4px}
+.report-summary{font-size:24px;text-align:center;color:var(--ac);font-weight:850}
+.metric{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid var(--bd2);font-size:13px}
+.metric b{text-align:right}
+@media(orientation:landscape) and (min-width:560px) {
+  #mw{height:auto}
+  #mineTools {grid-area:feed;height:100%}
+  #app #msg {display:none}
+}
+@media(max-width:350px), (orientation:landscape) and (max-width:730px){
+  #mineTools{gap:2px;padding:2px 4px}
+  #mineTools #depth,#mineTools button{font-size:11px}
+  #mineTools button{padding:2px 5px;gap:4px}
+  #mineTools button svg{width:14px}
+}
+@media(max-height:505px) and (max-width:559px){
+  #mw{height:clamp(78px,calc(var(--game-height)*.31),156px)}
+}
+#notice {flex:none;padding:6px 12px;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+#dbt {flex-wrap:wrap}
+#dbt .btn {min-width:96px;white-space:normal;overflow-wrap:anywhere}
+.reward-item {padding:8px 0;border-bottom:1px solid var(--bd2)}
+.reward-item:last-child {border-bottom:0}
+.reward-item>div {margin-top:6px}
+
+/* Card and dialog textures contain dark pixels, so light mode needs its own
+   surfaces as well as a matching ink color. Keep illustrated controls intact. */
+#top .sp1{display:block}
+#app #panel .btn:disabled,#mb .btn:disabled {
+  opacity:1;filter:saturate(.42);background:linear-gradient(#354368,#243254);
+  color:#d5def6;border-color:#556990;cursor:default;
+}
+#app input::placeholder,#mb input::placeholder {color:var(--mu);opacity:1}
+#app .row small,#mb .row small {color:var(--mu)}
+#app #panel #nm {min-height:44px}
+#db,#mb,#panel {overflow-wrap:anywhere}
+#md #mb .tile .btn {overflow-wrap:anywhere}
+#mineTools #logb{min-width:44px}
+@media (prefers-color-scheme:light) {
+  :root[data-th=sys] {
+    color-scheme:light;
+    --bg:#e7edfc;--bg2:#d9e4fa;--p:#fff;--p2:#f6f9ff;--tx:#142754;
+    --mu:#445780;--bd:#a06e15;--bd2:#97acd6;--ok:#06683f;--bad:#a91330;--ac:#814700;
+  }
+  [data-th=sys] #panel .row,[data-th=sys] #mb .row,[data-th=sys] #db .row {
+    color:var(--tx);
+    background:linear-gradient(150deg,#fff,#eff4ff)!important;
+    border-image:none!important;border:1px solid #afc0e5;border-radius:11px;
+    box-shadow:0 2px 3px #44578620;padding:10px;margin:5px 0;
+  }
+  :root[data-th=sys] #md[data-k] .mc,:root[data-th=sys] #md .mc,:root[data-th=sys] #dlg .mc {
+    background:#f5f8ff!important;color:var(--tx);
+    border-image:none!important;border:3px solid #91a6d2!important;border-radius:16px!important;
+    box-shadow:0 12px 32px #070f3766;
+  }
+  [data-th=sys] #md .mh,[data-th=sys] #dlg .mh {background:#e1eafd}
+  [data-th=sys] .install,[data-th=sys] .tile,[data-th=sys] .row .ci {background:#e3ecff}
+  [data-th=sys] input:not([type=range]),[data-th=sys] select {background:#fff}
+  [data-th=sys] .bar {background:#c5d5f6}
+  [data-th=sys] .bar i{background:#158955}
+  [data-th=sys] #panel .tile b,[data-th=sys] #panel .tile div b,[data-th=sys] .tile .mu {color:#172d5a!important}
+  [data-th=sys] #app #panel .btn:disabled,[data-th=sys] #mb .btn:disabled {
+    filter:none;background:#e2e9f9;border-color:#b6c4dd;color:#42577b;
+  }
+  [data-th=sys] .afkc,[data-th=sys] .tprow,[data-th=sys] #mw{
+    --mu:#d5def6;--tx:white;--ac:#ffc83d;color:white;color-scheme:dark;
+  }
+}
+
+/* When a software keyboard leaves only part of the screen, keep the active
+   field in view and the five main navigation buttons above the native banner. */
+.typing #app #mw,.typing #mineTools,.typing #app #msg {display:none}
+.typing #app {display:flex;flex-direction:column}
+.typing #panel{min-height:0;flex:1}
+.typing #panel .row {margin-top:2px}
+.typing #app #subt{width:100%;height:38px}
+.typing #app #nav{width:100%;height:48px}
+.typing .md {padding:3px}
+.typing #md .mh {padding:2px 10px;font-size:15px}
+.typing #md #mb{padding-block:5px}
+#db input[readonly]{user-select:text;-webkit-user-select:text}
+.rank-help{margin:8px 5px;font-size:12px;line-height:1.35}
