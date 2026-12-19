@@ -72,7 +72,7 @@ function showGiftNotice(){
 }
 function showRewards(){
   if(paused||adBusy||redeeming||giftNotices.length||dg||!PQ.length||$('afk')?.style.display==='flex')return;
-  if($('dlg')?.style.display==='flex'||['adm','set'].includes(MD)||document.activeElement?.matches('input,select'))return;
+  if($('dlg')?.style.display==='flex'||['adm','set','promo-editor'].includes(MD)||document.activeElement?.matches('input,select'))return;
   if(tab==='m'&&sub==='b'&&!MD)return;
   const items=PQ.splice(0,8);
   const [title,body]=items[0];
@@ -242,8 +242,28 @@ function vMore(){const need=rbNeed(),can=S.tot>=need;let h=cd(`<img src='${rebIm
 if(OFF>0)h+=cd(ic('clock'),'Оффлайн: +'+fmt(OFF),Ads.browserBonus()?'Удвоить доход':'Удвоить за рекламу',null,btn('off','Ещё ×2',0,'g'));
 h+=cd(ic('tv'),Ads.browserBonus()?'Бонус дохода':'Смотреть рекламу','Бонус ×2 на 2 минуты',null,btn('ad',Ads.browserBonus()?'Получить':'Смотреть',0,'g'));
 h+=`<div class='row v'><b>${ic('trophy')} Достижения ${S.ac.length}/${A.length}</b><small>Каждое даёт +1% к доходу</small></div>`;A.forEach((a,i)=>{h+=`<div class=row><div>${ic(S.ac.includes(i)?'trophy':'lock')} ${a.n}</div><small>+1%</small></div>`});return h}
-function doRebirth(){if(S.tot<rbNeed())return;S.pc++;S.c=0;S.tot=0;S.sh=[{l:1,m:1,mg:0,st:0,sw:0}];S.el={l:1,mg:0};S.wh={l:1,mg:0};S.eq={};S.board=[];E={y:0,d:1,o:0,v:0,w:0};WO=0;WV=0;S.rc=50000;R.v=0;acc=0;OFF=0;const k=Math.floor(Math.random()*6);S.myth[k]++;refresh();sfx('cas');FLASH=1;
-showDlg('Перерождение!',`<p>Уровень перерождения: <b>${S.pc}</b></p><p>+3% к деньгам и удаче<br>Лимит доски: ${Math.min(3,1+S.pc)}/3<br>Получена мифическая руна: <b style='color:${MYTH[k].c}'>${MYTH[k].n}</b></p>`,[['Продолжить','g']])}
+function doRebirth(pass=false){
+  if(pass){
+    const price=passPrice();
+    if(S.c<price)return;
+    S.c-=price;
+  }else{
+    if(S.tot<rbNeed())return;
+    S.c=0;
+    S.sh=[{l:1,m:1,mg:0,st:0,sw:0}];
+    S.el={l:1,mg:0};S.wh={l:1,mg:0};
+    S.eq={};S.board=[];
+    E={y:0,d:1,o:0,v:0,w:0};WO=0;WV=0;acc=0;
+    $('mine').scrollTop=0;
+  }
+  S.pc++;S.tot=0;S.rc=50000;
+  R.v=0;OFF=0;
+  const k=Math.floor(Math.random()*MYTH.length);
+  S.myth[k]++;refresh();sfx('cas');FLASH=1;
+  showDlg(pass?'Перерождение без сброса':'Перерождение!',
+    '<p>Уровень перерождения <b>'+S.pc+'</b></p><p>+3% к деньгам и удаче<br>Лимит доски '+Math.min(3,1+S.pc)+'/3<br>Получена мифическая руна «<b style="color:'+MYTH[k].c+'">'+MYTH[k].n+'</b>»</p>',
+    [['Продолжить','g']]);
+}
 function vTop(){let h=`<div class='row v'><b>Ваше имя в рейтинге</b><input type=text id=nm maxlength=16 value='${esc7(nicknameDraft??S.name)}' placeholder='Имя (от 2 символов)'>${btn('name','Сохранить',0,'g w')}</div>`;
 if(TOP.length)h+='<p class="mu rank-help">Нажмите на ник дважды, чтобы скопировать открытые символы ID.</p>';
 TOP.forEach(r=>{

@@ -51,16 +51,12 @@ const vib=n=>{try{S.vibration&&navigator.vibrate&&navigator.vibrate(n)}catch(e){
 function spark(x,y){for(let i=0;i<4;i++){const s=document.createElement('i');s.className='sparkp';s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',(Math.random()*100-50)+'px');s.style.setProperty('--dy',(-Math.random()*70-10)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),700)}}
 function cd(icon,title,subt,info,acts){return `<div class=row><div class=ci>${icon}</div><div class=cb><b>${title}</b>${info?btn('info:'+info,'!',0,'i'):''}<small>${subt}</small></div><div class=ca>${acts}</div></div>`}
 function lvB(a,b,r,l,cap){if(l>=cap)return btn(a,'МАКС',1);let k=Math.min(kf(b,r,l),cap-l);const c=lc(b,r,l,k);return btn(a,ic('up')+' '+(k>1?'+'+k+' · ':'')+fmt(c),S.c<c)}
-function vMiss(){let h=`<div class='row v'><b>${ic('wave')} Резонанс: +${R.v*12}%</b><small>Тапай по шахте, когда кольцо касается белого круга. 10 идеальных ударов подряд запускают Каскад.</small></div>`;
+function vMiss(){let h=`<div class='row v'><b>${ic('wave')} Резонанс ${R.v}/10 · +${R.v*12}%</b><small>Тапай по шахте, когда кольцо касается белого круга. 10 идеальных ударов подряд запускают Каскад. За один такт засчитывается один удар. Промах сбрасывает серию. При паузе каждые 4 секунды исчезает одно деление.</small></div>`;
 S.ms.forEach((m,i)=>{const p=Math.min(S[m.k]-m.p0,m.tg),ok=p>=m.tg,rw=Math.max(ips()*240,200);h+=`<div class='row v'><b>${m.n}</b><small>${fmt(p)} / ${fmt(m.tg)} · награда ${fmt(rw)}</small><div class=bar><i style='width:${p/m.tg*100}%'></i></div>${btn('qc:'+i,ok?'Забрать награду':'В процессе',!ok,'g w')}</div>`});
 const rd=Date.now()>=S.dyn;h+=`<div class='row v'><b>${ic('bomb')} Динамит</b><small>${rd?'Попади в зелёную зону — получи кучу монет':'Перезарядка: '+Math.ceil((S.dyn-Date.now())/1000)+' с'}</small>${btn('dyn','Взорвать',!rd,'p w')}</div>`;return h}
 const A=[];[1e3,1e5,1e7,1e9].forEach(v=>A.push({n:'Накопить '+fmt(v)+' монет',f:()=>S.all>=v}));[100,1000].forEach(v=>A.push({n:v+' тапов',f:()=>S.tc>=v}));[3,6,10].forEach(v=>A.push({n:'Шахт: '+v,f:()=>S.sh.length>=v}));[10,100].forEach(v=>A.push({n:'Идеальных ударов: '+v,f:()=>S.pf>=v}));A.push({n:'Первое перерождение',f:()=>S.pc>=1});
-function vShop(){let h=`<div class='row v'><b>${ic('gem')} Духовные камни: ${S.sp}</b><small>Ищите летящие алмазы и активируйте гифт-коды в настройках.</small></div>`;
-h+=`<div class='row v'><b>Зелья</b>`;POT.forEach((p,i)=>{h+=`<div class=row style='margin:6px 0 0'><div class=cb><b>${p.n}</b><small>${p.d} · у вас: ${S.pot[i]||0}</small></div><div class=ca>${btn('pb:'+i,ic('gem')+' '+p.p,S.sp<p.p,'p')}${btn('pu:'+i,'Выпить',!(S.pot[i]>0),'g')}</div></div>`});h+=`</div><div class='row v'><b>Постоянные бустеры</b>`;
-BST.forEach((b,i)=>{h+=`<div class=row style='margin:6px 0 0'><div class=cb><b>${b.n}</b><small>${b.d}</small></div><div class=ca>${S.bst[i]?btn('x','Куплено',1):btn('bb:'+i,ic('gem')+' '+b.p,S.sp<b.p,'p')}</div></div>`});
-return h+'</div>'}
 function view(){if(tab==='m'){if(sub==='b')return vMine();if(sub==='q')return vMiss();if(sub==='t')return vTop();return vMore()}return {u:vUpg,r:vRunes,e:vEvents,s:vShop}[tab]()}
-function render(){const P=$('panel');if(!P)return;const h=view();if(P._h!==h && !(tab==='m'&&sub==='t'&&document.activeElement?.id==='nm')){P._h=h;P.innerHTML=h}
+function render(){const P=$('panel');if(!P)return;const h=campaignCard()+view();if(P._h!==h && !(tab==='m'&&sub==='t'&&document.activeElement?.id==='nm')){P._h=h;P.innerHTML=h}
 $('subt').style.display=tab==='m'?'flex':'none';
 document.querySelectorAll('#nav button,#subt button').forEach(b=>{
   const active=b.id==='nv'+tab || b.dataset.a==='sb:'+sub;
@@ -75,6 +71,7 @@ function mdContent(k){
 if(k==='report')return reportHTML();
 if(k==='set')return settingsHTML();
 if(k==='adm')return adminHTML();
+if(k==='promo-editor')return campaignForm();
 if(k==='sell')return sellHTML();
 if(k==='gift')return giftHTML();
 if(k.startsWith('i:'))return infoHTML(k.slice(2));
@@ -102,7 +99,7 @@ h+=btn('ta','Добавить свой трек ('+CUST.length+'/3)',CUST.length
 h+=`<p><b>Айди</b></p><p class=mu>Хранится на устройстве. В рейтинге показывается публичный ID или последние 5 символов. Не делитесь личным ID.</p><input type=text readonly value='${esc7(S.dev)}'>${btn('idc','Скопировать',0,'g w')}<input type=text id=idi placeholder='Введите ID рейтинга'>${btn('idr','Восстановить',0,'p w')}
 <p><b>Гифт-код</b></p><input type=text id=ci placeholder='Введите код' autocapitalize=characters>${btn('redeem','Активировать',0,'g w')}
 <p><b>Аккаунт</b></p><p class=mu>Прогресс хранится на устройстве. ID используется для рейтинга и гифт-кодов, он не восстанавливает шахты.</p>${btn('adm','Админ-панель',0,'w')}`;return ['Настройки',h]}
-function adminHTML(){return ['Админ-панель',`<p class=mu>Создание кода активации. Раздайте код игрокам — они вводят его в Настройках.</p><input type=text id=ac placeholder='Код активации (например SUMMER24)'>${btn('rnd','Случайный код',0,'w')}<select id=ak><option value=money>Деньги (значение = секунд дохода)</option><option value=boost>Бонус-множитель (значение = ×, доп. = секунд)</option><option value=stones>Духовные камни (значение = количество)</option><option value=potion>Зелье (значение = номер 0-4, доп. = штук)</option><option value=rune>Руна Лидера (значение = 1)</option></select><input type=number id=av placeholder='Значение'><input type=number id=ad placeholder='Дополнительно (секунды / штук)'><input type=number id=am placeholder='Сколько игроков' value=100><input type=number id=ay placeholder='Срок жизни, дней (пусто = бессрочно)'>${btn('mk','Создать код',0,'g w')}<p class=mu>Зелья: 0 дохода, 1 клика, 2 удачи, 3 мешок монет, 4 каскада.</p>`]}
+function adminHTML(){return ['Админ-панель',btn('promo-editor','Реклама для всех',false,'p w')+`<p class=mu>Создание кода активации. Раздайте код игрокам — они вводят его в Настройках.</p><input type=text id=ac placeholder='Код активации (например SUMMER24)'>${btn('rnd','Случайный код',0,'w')}<select id=ak><option value=money>Деньги (значение = секунд дохода)</option><option value=boost>Бонус-множитель (значение = ×, доп. = секунд)</option><option value=stones>Духовные камни (значение = количество)</option><option value=potion>Зелье (значение = номер 0-4, доп. = штук)</option><option value=rune>Руна Лидера (значение = 1)</option></select><input type=number id=av placeholder='Значение'><input type=number id=ad placeholder='Дополнительно (секунды / штук)'><input type=number id=am placeholder='Сколько игроков' value=100><input type=number id=ay placeholder='Срок жизни, дней (пусто = бессрочно)'>${btn('mk','Создать код',0,'g w')}<p class=mu>Зелья: 0 дохода, 1 клика, 2 удачи, 3 мешок монет, 4 каскада.</p>`]}
 function pay(c){if(S.c>=c){S.c-=c;S.upg++;sfx('buy');return true}sfx('err');return false}
 function giveR(r){
   const rewards=[];
@@ -116,6 +113,9 @@ function giveR(r){
 }
 async function act(a,el){const [x,y,z]=a.split(':'),i=+y;
 if(a==='close')return closeM();
+if(x==='offer')return confirmOffer(y);
+if(a==='adm-back')return openM('adm');
+if(a.startsWith('promo-'))return campaignAction(a);
 if(a==='report')return openM('report');
 if(x==='jump')return jumpToUpgrade(a.slice(5));
 if(a==='reload-game'){

@@ -9,7 +9,7 @@ try{
 }catch{}
 ST.forEach(s=>{if(S.up[s[0]]==null)S.up[s[0]]=0});S.sh.forEach(s=>{s.m=Math.min(s.m,MAXM)});
 let cv,cx,W=360;
-let GC={},R={v:0,last:0},E={y:0,d:1,o:0,v:0,w:0},WO=0,WV=0,FT=[],PT=[],acc=0,lastFT=0,CAS=0,SHK=0,FLASH=0,bph=0,lastB=0,CR=[];
+let GC={},R={v:0,last:0,beat:null},E={y:0,d:1,o:0,v:0,w:0},WO=0,WV=0,FT=[],PT=[],acc=0,lastFT=0,CAS=0,SHK=0,FLASH=0,bph=0,lastB=0,CR=[];
 const SHT={};
 const pe=k=>Date.now()<(S.pe[k]||0);
 const ev=(n=Date.now())=>{const T=10800000,o=n%T;return o<1200000?{i:Math.floor(n/T)%4,left:(1200000-o)/1000}:null};
@@ -94,20 +94,57 @@ function productionBonus(key) {
   return weight ? total/weight : 0;
 }
 const afkRate=()=>Math.min(1,.5+productionBonus('afe'))*(1+productionBonus('afk'));
-function burst(x,y,col,n,sp,life){if(PT.length>420)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.3+Math.random());PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.4,l:life||.7,t:0,c:col,s:2+Math.random()*2})}}
+function burst(x,y,col,n,sp,life){
+  const cap=S.eco?60:260;
+  n=Math.min(cap-PT.length,S.eco?Math.ceil(n/3):n);
+  if(n<=0)return;
+  for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.3+Math.random());PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.4,l:life||.7,t:0,c:col,s:2+Math.random()*2})}}
 function stepPT(dt){PT=PT.filter(p=>(p.t+=dt)<p.l);PT.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt})}
 function useMyth(k){const n=Date.now();if(!S.myth[k]||n<S.mcd[k])return sfx('err');S.mcd[k]=n+300000;sfx('rune');FLASH=.7;
 if(k===0)S.sh.forEach((s,i)=>{s.st=sc(i)});else if(k===1)add(ips()*600);else if(k===2)S.mt.dark=n+300000;else if(k===3)S.mt.zerk=n+60000;else if(k===4)cascade();else S.mt.auto=n+30000;msg(MYTH[k].n+': применено',true)}
 function cascade(){const q=Math.max(ips()*45,100)*(1+productionBonus('cas'));add(q);R.v=0;CAS=1.5;SHK=10;FLASH=.8;FT.push({x:W*.5-40,y:SH-70,t:0,s:'КАСКАД +'+fmt(q),c:'#7fffd4'});burst(W*.5,SH-60,'#ffd23f',50,200,1.2);msg('Каскад резонанса! +'+fmt(q),true);vib([30,50,30]);sfx('cas')}
-function onBeat(){const n=Date.now();let first=1;S.sh.forEach((s,i)=>{if(s.st<sc(i)-1){const x=W-56-0,y=SH+i*RH+RH-30;burst(x,y,CL[i%12],3,60,.4);if(first){sfx('hit');first=0}}});if(n<(S.mt.auto||0)){S.pf++;R.v=Math.min(10,R.v+1);R.last=n;if(R.v>=10)cascade()}}
+const beatMs=BP*1000;
+function fadeResonance(now){
+  // Consume one level per four seconds of inactivity, even after a slow frame.
+  const count=Math.floor((now-R.last)/4000);
+  if(count<=0||!R.v)return;
+  R.v=Math.max(0,R.v-count);
+  R.last+=count*4000;
+}
+function rhythmHit(now,automatic=false){
+  fadeResonance(now);
+  const beat=Math.round(now/beatMs);
+  const offset=Math.abs(now-beat*beatMs);
+  if(automatic||now<S.mt.auto||offset<100){
+    if(R.beat===beat)return null;
+    R.beat=beat;
+    R.last=now;
+    R.v++;
+    S.pf++;
+    const combo=R.v;
+    sfx('perfect');
+    if(combo===10)cascade();
+    return {text:'Идеально '+combo+'/10',color:'#7fffd4'};
+  }
+  const lost=R.v>0;
+  R.v=0;
+  R.last=now;
+  sfx(offset<180?'good':'tap');
+  if(lost)return {text:'Серия сброшена',color:'#ffb77d'};
+  return offset<180?{text:'Хорошо',color:'#fff'}:null;
+}
+function onBeat(now){
+  // Automatic hits use the same beat index as a finger tap.
+  if(now<S.mt.auto)rhythmHit(now,true);
+  if(S.sh.some((s,i)=>s.st<sc(i)))sfx('hit');
+}
 function tapAt(x,y,px,py){
   if(y<SH&&x>W-110)return openM('sell');
   if(y>=SH+S.sh.length*RH){
     if(S.sh.length<MAXS)openM('i:ns');
     return;
   }
-  const ph=((Date.now()/1000)%BP)/BP,off=Math.min(ph,1-ph)*BP;let tx='',tc;
-if(off<.1){S.pf++;R.v=Math.min(10,R.v+1);R.last=Date.now();tx='ИДЕАЛЬНО';tc='#7fffd4';sfx('perfect');if(R.v>=10)cascade()}else if(off<.18){R.last=Date.now();tx='хорошо';tc='#fff';sfx('good')}else sfx('tap');
+  const hit=rhythmHit(Date.now());
 if(y<SH){const q=Math.max(1,ips()*.05)*(1+productionBonus('clk'))*clkM();add(q);FT.push({x,y,t:0,s:'+'+fmt(q)})}
 else{
   const i=Math.floor((y-SH)/RH),shaft=S.sh[i];
@@ -120,7 +157,10 @@ else{
     if(stored)burst(x,y,CL[i%12],6,90,.5);
   }
 }
-if(tx)FT.push({x:x-24,y:y-18,t:0,s:tx,c:tc});S.tc++;spark(px,py);vib(8)}
+if(hit)FT.push({x:x-24,y:y-18,t:0,s:hit.text,c:hit.color});
+S.tc++;
+if(!S.eco)spark(px,py);
+vib(8)}
 function produceAndSell(dt){
   S.sh.forEach((s,i)=>{s.st=Math.min(sc(i),s.st+pr(i)*dt)});
   if(WO<=0)return;

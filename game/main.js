@@ -133,7 +133,7 @@ function tick(force=false){
   if(!force&&lastSecond===second)return;
   lastSecond=second;
   $('rate').textContent=rateText(ips())+' / с';
-  if(R.v>0&&now-R.last>4000){R.v--;R.last=now}
+  fadeResonance(now);
   checkNugget(now);
   showAbsence();
   A.forEach((a,i)=>{
@@ -154,7 +154,7 @@ function tick(force=false){
     if(body._previous!==html){body.innerHTML=html;body._previous=html;body.scrollTop=scroll}
   }
   save();
-  if(now>=nextSync){nextSync=now+60000;sub2();loadTop()}
+  if(now>=nextSync){nextSync=now+60000;sub2();loadTop();loadCampaign()}
 }
 function gameLoop(t){
   if(!paused&&t>=nextFrame-1){
@@ -191,4 +191,6 @@ async function main(){
   $('boot')?.remove();
   // The first offline install should not compete with the scene for bandwidth.
   webApp.register();
+  loadCampaign();
+  addEventListener('online',()=>loadCampaign(true));
 }

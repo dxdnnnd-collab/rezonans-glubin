@@ -71,7 +71,7 @@ list.forEach((s,i)=>{const on=s.id===S.sell.eq,q=RAR[spotR(s)];h+=`<div class=ro
 function chips2(key,items,cur){return '<div style="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0">'+items.map(it=>`<button class='btn ${String(cur)===String(it[0])?'p':''}' style='padding:4px 8px;font-size:11px' data-a='rf:${key}:${it[0]}'>${it[1]}</button>`).join('')+'</div>'}
 const _ih2=infoHTML;infoHTML=function(k){
 if(k==='rc')return ['Что дают эффекты',ST.map(s=>`<p><b>${s[1]}</b> — ${STD[s[0]]}.</p>`).join('')+`<p class=mu>Личный эффект работает на шахте с руной (на Доске Рун — ${+(boardPower()*100).toFixed(1)}% на всех). Общий есть только у Легендарных и работает на всю игру. Ранги: Магическая 75%, Редкая 22%, Легендарная 3%.</p>`];
-if(k.startsWith('mk:')){const i=+k.slice(3),m=MYTH[i];return [m.n,`<p>${m.d}.</p><p><b>Перезарядка:</b> 5 минут.</p><p><b>У вас:</b> ${S.myth[i]} шт.</p><p class=mu>Выпадает с любой руды. Шанс от 0.00000000001% на угле до 0.01% на последней шахте.</p>`]}
+if(k.startsWith('mk:')){const i=+k.slice(3),m=MYTH[i];return [m.n,`<p>${m.d}.</p><p><b>Перезарядка:</b> 5 минут.</p><p><b>У вас:</b> ${S.myth[i]} шт.</p><p class=mu>Выпадает с любой руды. Базовый шанс от ${chancePercent(mythBase(0))} на угле до ${chancePercent(mythBase(MAXS-1))} на последней шахте.</p>`]}
 const r=_ih2(k);if(Array.isArray(r)&&k.startsWith('s:')){r[1]=r[1].replace(/вмещает ([0-9.A-Za-z]+) руды/,(m)=>'вмещает '+fmt(capOf(+k.slice(2)))+' руды')}return r};
 const _act2=act;act=async function(a,el){const x=a.split(':'),i=+x[1];
 if(x[0]==='rf'&&x[1]==='x'){RF={r:-1,s:'',o:-1};render();return}

@@ -3,7 +3,17 @@ function actx(){if(!AU.ctx){try{AU.ctx=new (window.AudioContext||window.webkitAu
 function sfxVol(){if(AU.sg)AU.sg.gain.value=S.mute?0:S.vs}
 function tone(f,d,type,v,f2){const c=actx();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AU.sg);o.start(t);o.stop(t+d+.02)}
 function noise(d,v,hp){const c=actx();if(!c)return;const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp||500;g.gain.value=v||.3;s.connect(f);f.connect(g);g.connect(AU.sg);s.start()}
-const SFX={tap:()=>tone(520,.07,'triangle',.14,300),perfect:()=>{tone(880,.12,'sine',.25);tone(1320,.2,'sine',.15)},good:()=>tone(440,.1,'sine',.15),buy:()=>{tone(660,.08,'square',.09);setTimeout(()=>tone(990,.12,'square',.09),70)},err:()=>tone(160,.2,'sawtooth',.13,90),coin:()=>{tone(1200,.06,'square',.05);setTimeout(()=>tone(1600,.1,'square',.05),50)},nug:()=>{tone(700,.1,'triangle',.2);setTimeout(()=>tone(1050,.2,'triangle',.2),90)},cas:()=>{noise(.5,.3,300);[500,700,900,1200].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.2),i*70))},boom:()=>{noise(.7,.5,150);tone(90,.6,'sine',.45,30)},claim:()=>{[600,800,1000].forEach((f,i)=>setTimeout(()=>tone(f,.15,'sine',.2),i*80))},open:()=>tone(500,.08,'sine',.12,800),close:()=>tone(700,.08,'sine',.12,400),rune:()=>{[400,600,800,1200,1600].forEach((f,i)=>setTimeout(()=>tone(f,.3,'sine',.18),i*90))},hit:()=>noise(.05,.07,2500)};
+// Ascending pentatonic notes make each step of the streak audible.
+const streakNotes=[0,2,4,7,9,12,14,16,19,21];
+function streakPitch(combo){
+  return 392*2**(streakNotes[Math.min(10,Math.max(1,combo))-1]/12);
+}
+function playPerfect(){
+  const pitch=streakPitch(R.v);
+  tone(pitch,.155,'sine',.22);
+  tone(pitch*1.5,.09,'sine',.075);
+}
+const SFX={tap:()=>tone(520,.07,'triangle',.14,300),perfect:playPerfect,good:()=>tone(440,.1,'sine',.15),buy:()=>{tone(660,.08,'square',.09);setTimeout(()=>tone(990,.12,'square',.09),70)},err:()=>tone(160,.2,'sawtooth',.13,90),coin:()=>{tone(1200,.06,'square',.05);setTimeout(()=>tone(1600,.1,'square',.05),50)},nug:()=>{tone(700,.1,'triangle',.2);setTimeout(()=>tone(1050,.2,'triangle',.2),90)},cas:()=>{noise(.5,.3,300);[500,700,900,1200].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.2),i*70))},boom:()=>{noise(.7,.5,150);tone(90,.6,'sine',.45,30)},claim:()=>{[600,800,1000].forEach((f,i)=>setTimeout(()=>tone(f,.15,'sine',.2),i*80))},open:()=>tone(500,.08,'sine',.12,800),close:()=>tone(700,.08,'sine',.12,400),rune:()=>{[400,600,800,1200,1600].forEach((f,i)=>setTimeout(()=>tone(f,.3,'sine',.18),i*90))},hit:()=>noise(.05,.07,2500)};
 function sfx(n){if(!AU.ctx||paused||S.mute||!S.vs)return;try{if(SFX[n])SFX[n]()}catch(e){}}
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('rg',1);r.onupgradeneeded=()=>r.result.createObjectStore('tr',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbAll(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('tr').objectStore('tr').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}catch(e){return []}}
