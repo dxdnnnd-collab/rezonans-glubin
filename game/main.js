@@ -148,7 +148,7 @@ function tick(force=false){
     showRewards();
     render();
   }
-  if(!busy&&(MD==='sell'||MD==='gift'||MD==='report')){
+  if(!busy&&(MD==='sell'||MD==='gift'||MD==='report'||MD==='ch')){
     const body=$('mb'),scroll=body.scrollTop;
     const html=mdContent(MD)[1];
     if(body._previous!==html){body.innerHTML=html;body._previous=html;body.scrollTop=scroll}

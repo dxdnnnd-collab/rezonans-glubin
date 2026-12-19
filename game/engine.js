@@ -109,7 +109,17 @@ function tapAt(x,y,px,py){
   const ph=((Date.now()/1000)%BP)/BP,off=Math.min(ph,1-ph)*BP;let tx='',tc;
 if(off<.1){S.pf++;R.v=Math.min(10,R.v+1);R.last=Date.now();tx='ИДЕАЛЬНО';tc='#7fffd4';sfx('perfect');if(R.v>=10)cascade()}else if(off<.18){R.last=Date.now();tx='хорошо';tc='#fff';sfx('good')}else sfx('tap');
 if(y<SH){const q=Math.max(1,ips()*.05)*(1+productionBonus('clk'))*clkM();add(q);FT.push({x,y,t:0,s:'+'+fmt(q)})}
-else{const i=Math.floor((y-SH)/RH);if(i<S.sh.length){const a=(pr(i)*1.5+1)*stat('yld',i)*stat('clk',i)*clkM();S.sh[i].st=Math.min(sc(i),S.sh[i].st+a);FT.push({x,y,t:0,s:'+'+fmt(a)+' руды'});burst(x,y,CL[i%12],6,90,.5)}}
+else{
+  const i=Math.floor((y-SH)/RH),shaft=S.sh[i];
+  if(shaft){
+    const potential=(pr(i)*1.5+1)*stat('yld',i)*stat('clk',i)*clkM();
+    const stored=Math.min(potential,Math.max(0,sc(i)-shaft.st));
+    shaft.st+=stored;
+    const amount=stored<.01?'<0,01':stored.toLocaleString('ru-RU',{maximumFractionDigits:2});
+    FT.push({x,y,t:0,s:stored?'+'+amount+' руды':'Куча полна'});
+    if(stored)burst(x,y,CL[i%12],6,90,.5);
+  }
+}
 if(tx)FT.push({x:x-24,y:y-18,t:0,s:tx,c:tc});S.tc++;spark(px,py);vib(8)}
 function produceAndSell(dt){
   S.sh.forEach((s,i)=>{s.st=Math.min(sc(i),s.st+pr(i)*dt)});
@@ -161,7 +171,7 @@ function step(dt){
     serviceStop();
   }
   const now=Date.now();
-  if(acc>0&&now-lastFT>700){FT.push({x:W-60,y:SH-100,t:0,s:'+'+fmt(acc)});acc=0;lastFT=now}
+  if(acc>0&&now-lastFT>700){FT.push({x:W-60,y:SH-12,t:0,s:'+'+fmt(acc),sale:true});acc=0;lastFT=now}
   if(CAS>0)CAS-=dt*1.5;
   const fade=Math.pow(.9,dt*60);
   SHK*=fade;FLASH*=fade;

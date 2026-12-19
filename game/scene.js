@@ -87,5 +87,17 @@ const rx=W*.5,ry=SH-62,fl2=Math.max(0,1-bph*5);cx.fillStyle='rgba(255,200,61,'+(
 for(let k=0;k<10;k++){cx.fillStyle=k<R.v?'#ffc83d':'rgba(0,0,0,.4)';cx.fillRect(rx-50+k*10,SH-10,7,5)}
 if(CAS>0){cx.strokeStyle='rgba(255,255,255,'+Math.min(CAS,1)+')';cx.lineWidth=4;cx.beginPath();cx.arc(rx,ry,(1.5-CAS)*W*.8,0,7);cx.stroke()}
 PT.forEach(p=>{cx.globalAlpha=Math.max(0,1-p.t/p.l);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)});cx.globalAlpha=1;
-cx.font='bold 12px sans-serif';FT=FT.filter(f=>f.t<1);FT.forEach(f=>{cx.globalAlpha=1-f.t;cx.fillStyle=f.c||'#ffc83d';cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText(f.s,f.x,f.y-f.t*30);cx.fillText(f.s,f.x,f.y-f.t*30);f.t+=elapsed});cx.globalAlpha=1;
+cx.font='bold 12px sans-serif';
+FT=FT.filter(f=>f.t<1);
+for(const f of FT){
+  // Keep income below the ×2 control and fit tap labels inside the canvas.
+  const labelWidth=cx.measureText(f.s).width;
+  const x=Math.max(4,Math.min(f.sale?W-48-labelWidth/2:f.x,W-labelWidth-4));
+  const y=Math.max(14,f.y-f.t*(f.sale?18:30));
+  cx.globalAlpha=1-f.t;
+  cx.fillStyle=f.c||'#ffc83d';cx.strokeStyle='#000';cx.lineWidth=3;
+  cx.strokeText(f.s,x,y);cx.fillText(f.s,x,y);
+  f.t+=elapsed;
+}
+cx.globalAlpha=1;
 if(FLASH>.03){cx.fillStyle='rgba(255,255,255,'+Math.min(FLASH,.6)+')';cx.fillRect(0,0,W,H)}cx.restore()}

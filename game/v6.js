@@ -3,7 +3,9 @@ const VIM={st:[100,346,204,335],coin:[394,393,236,243],watch:[694,292,254,422]},
 const EVB=[[40,60,168,108],[243,60,173,108],[465,60,142,100],[676,60,131,108]];
 const UPI=[[[71,118,110,110],[254,110,131,126]],[[478,119,139,114],[661,110,155,128]],[[60,290,127,106],[249,278,138,130]],[[495,290,105,112],[661,281,150,125]],[[54,462,147,102],[234,454,170,128]],[[499,463,100,107],[677,454,122,128]],[[64,632,123,118],[240,623,151,133]],[[494,627,115,120],[668,610,142,140]]];
 const ADB={gem:[[43,126,172,116],[245,129,173,114],[448,126,169,117],[648,114,175,124]],coin:[[73,397,184,130],[320,412,224,116],[595,412,206,116]],pick:[[81,676,169,133],[326,683,212,126],[601,683,194,125]]};
-const STPR=[[35,90,794,97],[35,199,794,112],[35,323,794,112],[37,448,790,109]],SPNR=[264,62,336,159],UPNR=[115,221,1018,390];
+// Clip to the four metal frames. The source sheet has a bilingual caption above each one.
+const STPR=[[35,99,794,88],[35,223,794,89],[35,348,794,88],[36,473,792,86]];
+const SPNR=[264,62,336,159],UPNR=[115,221,1018,390];
 const RAR=[['Обычное',[.1,3.5],'#9aa6c8'],['Редкое',[.5,4],'#6fa8ff'],['Эпическое',[1,5],'#c06bff'],['Легендарное',[1.2,7],'#ffb12b']];
 // Load local assets directly in Safari and in the Capacitor WebView. The
 // service worker owns persistence, so no object URLs or duplicate caches.
@@ -35,7 +37,7 @@ if(SHT.mbg){SHT.mine_l=cropC('mbg',[38,146,152,150]);SHT.mine_b=cropC('mbg',[343
 symC('coin',cropC('vat',VIM.coin,64));symC('gem',cropC('vat',VIM.st,64));symC('clock',cropC('vat',VIM.watch,64));symC('up',cropC('uim',UIM[0],64));symC('lift',cropC('uim',UIM[1],64));symC('box',cropC('uim',UIM[2],64));
 const st=document.createElement('style');let css='.ci .ic{width:44px;height:44px}';
 if(SHT.spn){const u=cropC('spn',SPNR).toDataURL();css+='.mc{background:none!important;border:14px solid transparent!important;border-image:url('+u+') 16 fill/14px stretch!important;border-radius:0!important}'}
-if(SHT.stp){STPR.forEach((r,i)=>{css+='.t'+i+'{background:url('+cropC('stp',r).toDataURL()+') 0 0/100% 100% no-repeat}'});css+='.tprow{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 15%;margin:4px 0;position:relative;min-height:46px}.tpn{position:absolute;left:4.4%;top:50%;transform:translateY(-50%);font-weight:900;font-size:15px}'}
+if(SHT.stp)STPR.forEach((r,i)=>{css+='.tprow.t'+i+'{background:url('+cropC('stp',r).toDataURL()+') 0 0/100% 100% no-repeat}'});
 st.textContent=css;document.head.appendChild(st);setCel()}
 async function loadAssets(){
   const pending=SHEETS.slice();

@@ -36,10 +36,11 @@ for(const [slots,power] of [[Object.values(S.eq),1],[S.board,boardPower()]]){
 }
 if(S.uq){const u=S.top1?.7:.3;ST.forEach(s=>{g[s[0]]+=u})}g.mon+=.03*S.pc;g.lck+=.03*S.pc;g.ac=(1+.01*S.ac.length)*.25;GC=g}
 refresh();
+const baseRuneChance=.0004;
 const mythBase=i=>10**(-15+8*i/(MAXS-1));
 function dropRates(i){
   const luck=stat('lck',i)*lckM();
-  return [Math.min(1,.0004*luck),Math.min(1,mythBase(i)*luck)];
+  return [Math.min(1,baseRuneChance*luck),Math.min(1,mythBase(i)*luck)];
 }
 // Draw gaps between drops so that multiple successes per lift are possible.
 function drops(i,n){
@@ -144,13 +145,53 @@ function renderMsg(){
 }
 function logHTML(){const p=n=>String(n).padStart(2,'0');return ['Лог событий',LOG.length?LOG.map(l=>{const d=new Date(l.t);return `<div style='padding:4px 0;border-bottom:1px solid var(--bd2);color:${l.ok===false?'var(--bad)':'var(--tx)'}'><span class=mu>${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}</span> ${esc7(l.s)}</div>`}).join(''):'<p class=mu>Пока пусто</p>']}
 const CATS=[{id:'r',t:'Руны с руды'},{id:'m',t:'Мифические руны'},{id:'s',t:'Индекс продаж'},{id:'a',t:Ads.browserBonus()?'Бонусы':'Бонусы за рекламу'},{id:'e',t:'События и перерождение'}];
-function chancesHTML(){const rows={r:[],m:[],s:[],a:[],e:[]};rows.r.push(['Ранги: Магическая / Редкая / Легендарная','75% / 22% / 3%']);S.sh.forEach((s,i)=>rows.r.push([(i+1)+'. '+NM[i%12],(100*dropRates(i)[0]).toFixed(3)+'% на руду']));
-S.sh.forEach((s,i)=>rows.m.push([(i+1)+'. '+NM[i%12],(100*dropRates(i)[1]).toExponential(2)+'% на руду']));rows.m.push(['Каждый тип при выпадении','1 из 6']);
-rows.s.push(['Обычное ×0.1–3.5','70%']);rows.s.push(['Редкое ×0.5–4','22%']);rows.s.push(['Эпическое ×1–5','6.5%']);rows.s.push(['Легендарное ×1.2–7','1.5%']);
-rows.a.push(['Появление бонуса','каждые 40–80 с (8 с в событии)']);rows.a.push(['Алмаз','40%']);rows.a.push(['Монета','35%']);rows.a.push(['Кирка','25%']);
-EVN.forEach((x,i)=>rows.e.push([x.n,'каждые ' + (3*EVN.length) + ' ч на 20 мин']));rows.e.push(['Перерождение','+3% деньги и удача, +1 слот доски, +1 мифическая руна']);
-let h=`<div class=bt>${btn('cga:1','Показать все',0,'g')}${btn('cga:0','Скрыть все',0,'r')}</div><p class=mu>Удача первой шахты: ×${(stat('lck',0)*lckM()).toFixed(2)}</p>`;
-CATS.forEach(c=>{const o=!!CHX[c.id];h+=`<div class='row v'><div class=hdrow data-a='cg:${c.id}'><b>${c.t}</b><i class='tri ${o?'up':'dn'}'></i></div>${o?rows[c.id].map(r=>`<div style='display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:5px'><span>${r[0]}</span><b style='text-align:right'>${r[1]}</b></div>`).join(''):''}</div>`});return ['Шансы',h]}
+function chancePercent(p){
+  const value=100*p;
+  if(value>=.001 || value===0)return Number(value.toFixed(5)).toLocaleString('ru-RU',{maximumFractionDigits:5})+'%';
+  const [factor,exponent]=value.toExponential(2).split('e');
+  return Number(factor).toLocaleString('ru-RU')+' × 10<sup>'+Number(exponent)+'</sup>%';
+}
+function chancesHTML(){
+  const rows={r:[],m:[],s:[],a:[],e:[]};
+  rows.r.push(['Магическая','75%'],['Редкая','22%'],['Легендарная','3%']);
+  for(let i=0;i<MAXS;i++){
+    const locked=i>=S.sh.length;
+    const [ordinary,myth]=locked?[baseRuneChance,mythBase(i)]:dropRates(i);
+    const label=(i+1)+'. '+NM[i]+(locked?' <span class=mu>· базовый</span>':'');
+    rows.r.push([label,chancePercent(ordinary)]);
+    rows.m.push([label,chancePercent(myth)]);
+  }
+  rows.m.push(['Каждый тип при выпадении','1 из 6']);
+  RAR.forEach(([name,[low,high]],i)=>rows.s.push([name+' ×'+low+'–'+high,['70%','22%','6,5%','1,5%'][i]]));
+  rows.a.push(['Появление бонуса','каждые 40–80 с или 8 с в ливень'],['Алмаз','40%'],['Монета','35%'],['Кирка','25%']);
+  EVN.forEach(event=>rows.e.push([event.n,'на 20 мин каждые '+(3*EVN.length)+' ч']));
+  rows.e.push(['Перерождение','+3% к деньгам и удаче, +1 к лимиту доски (до 3), 1 мифическая руна']);
+  let h='<div class=bt>'+btn('cga:1','Показать все',0,'g')+btn('cga:0','Скрыть все',0,'r')+'</div>'+
+    '<p class=mu>Шанс указан на единицу руды. Для открытых шахт учтена удача, для остальных показан базовый шанс.</p>';
+  for(const {id,t} of CATS){
+    const expanded=!!CHX[id];
+    h+='<section class="row v">'+foldButton('cg:'+id,t,expanded);
+    if(expanded){
+      if(id==='r')h+='<p class=mu>Ранг выпавшей руны</p>';
+      rows[id].forEach(([name,chance],i)=>{
+        if(id==='r'&&i===3)h+='<p class=mu>Выпадение на единицу руды</p>';
+        h+='<div class=chance-line><span>'+name+'</span><b>'+chance+'</b></div>';
+      });
+    }
+    h+='</section>';
+  }
+  return ['Шансы',h];
+}
+function toggleChances(id,all){
+  if(all)CATS.forEach(c=>{CHX[c.id]=id==='1'});
+  else CHX[id]=!CHX[id];
+  const body=$('mb'),scroll=body.scrollTop;
+  const focused=body.contains(document.activeElement)?document.activeElement.dataset.a:null;
+  body._previous=chancesHTML()[1];
+  body.innerHTML=body._previous;
+  body.scrollTop=scroll;
+  if(focused)body.querySelector('[data-a="'+focused+'"]')?.focus({preventScroll:true});
+}
 const _sh7=settingsHTML;settingsHTML=function(){const r=_sh7();r[1]=btn('chn','Шансы',0,'p w')+r[1];return r};
 const _md7=mdContent;mdContent=function(k){if(k==='ch')return chancesHTML();if(k==='log')return logHTML();return _md7(k)};
 const _om7=openM;openM=function(k){_om7(k);$('md').dataset.k=String(k).split(':')[0]};
@@ -180,21 +221,22 @@ function quickEquip(mode){
   refresh();
   return true;
 }
-const tri=o=>`<i class='tri ${o?'up':'dn'}' style='display:inline-block;margin-left:8px;vertical-align:middle'></i>`;
+function foldButton(action,label,expanded){
+  return `<button type=button class=hdrow data-a="${action}" aria-expanded="${expanded}"><b>${label}</b><i class="tri ${expanded?'up':'dn'}" aria-hidden=true></i></button>`;
+}
 function runeGrid(ids,eqc,dim){let h='';[2,1,0].forEach(rk=>{const L=ids.filter(id=>id%3===rk).sort((a,b)=>b-a);if(!L.length)return;h+=`<div style='margin-top:8px'><b style='color:${RCOL[rk]}'>${RANKS[rk]} (${L.length})</b><div class=grid style='margin-top:6px'>${L.map(id=>{const q=rinfo(id),n=S.rn[id]||0;return `<div class=tile data-a='ri:${id}' style='${n||!dim?'':'opacity:.4'}'><img src='${runeImg(id)}'><div>${NM[q.o]} ${n?'x'+(n-(eqc[id]||0)):''}</div><div class=mu>+${Math.round(q.pv*100)}% ${STN[q.ps]}</div></div>`}).join('')}</div></div>`});return h}
 function vRunes(){const eqc={};Object.values(S.eq).concat(S.board).filter(x=>x!=null).forEach(id=>{eqc[id]=(eqc[id]||0)+1});
 let h=`<div class='row v'><b>Руны</b>${btn('info:run','!',0,'i')}<small>Выпадают при добыче руды. Надевайте на шахты и на Доску Рун (вкладка Шахта).</small></div>`;
 h+=`<div class='row v'><b>Мифические руны</b><small>Активные умения, перезарядка 5 минут</small><div class=grid style='margin-top:6px'>${MYTH.map((m,k)=>{const cdn=Math.max(0,(S.mcd[k]-Date.now())/1000);return `<div class=tile><img src='${mythImg(k)}'><div style='color:${m.c}'><b>${m.n}</b>${btn('info:mk:'+k,'!',0,'i')}</div><div>x${S.myth[k]}</div>${btn('my:'+k,cdn>0?fmtT(cdn):'Применить',!S.myth[k]||cdn>0,'p w')}</div>`}).join('')}</div></div>`;
 h+=`<div class='row'><div class=ci><img src='${uniqImg()}'></div><div class=cb><b>Руна ${esc7(S.topName||'Лидера')}</b><small>${S.uq?(S.top1?'Вы №1: +70% ко всему':'+30% ко всему'):'Не получена. Введите код RUNE в настройках.'}</small></div></div>`;
 const ids=Object.keys(S.rn).map(Number).filter(id=>S.rn[id]>0);
-h+=`<div class='row v'><div class=hdrow data-a='tg:inv'><b>Инвентарь (${ids.length})</b>${tri(RSX.inv)}</div>`;
+h+=`<div class='row v'>${foldButton('tg:inv','Инвентарь ('+ids.length+')',RSX.inv)}`;
 if(RSX.inv){h+=`<div class=bt>${btn('qe:fast','Быстро надеть',!ids.length,'g')}${btn('info:qe1','!',0,'i')}${btn('qe:eff','Надеть эффективно',!ids.length,'g')}${btn('info:qe2','!',0,'i')}${btn('qe:afk','Надеть АФК',!ids.length,'g')}${btn('info:qe3','!',0,'i')}</div>`;h+=ids.length?runeGrid(ids,eqc,false):'<small>Пока пусто — добывайте руду</small>'}
 h+='</div>';
-h+=`<div class='row v'><div class=hdrow data-a='tg:cat'><b>Каталог (36 рун)</b>${tri(RSX.cat)}</div>`;
-if(RSX.cat){h+=`<div class=hdrow data-a='tg:flt' style='margin-top:6px'><span class=mu>Фильтр</span>${tri(RSXflt())}</div>`;if(RSX.flt){h+=`<div>${btn('info:rc','!',0,'i')}${btn('rf:x:0','Сбросить',RF.r<0&&!RF.s&&RF.o<0,'r')}<small>Ранг</small>${chips2('r',[[-1,'Все'],[0,'Маг.'],[1,'Редк.'],[2,'Лег.']],RF.r)}<small>Эффект</small>${chips2('s',[['','Все']].concat(ST),RF.s)}<small>Руда</small>${chips2('o',[[-1,'Все']].concat(NM.map((n,i)=>[i,n])),RF.o)}</div>`}
+h+=`<div class='row v'>${foldButton('tg:cat','Каталог (36 рун)',RSX.cat)}`;
+if(RSX.cat){h+=foldButton('tg:flt','Фильтр',RSX.flt);if(RSX.flt){h+=`<div>${btn('info:rc','!',0,'i')}${btn('rf:x:0','Сбросить',RF.r<0&&!RF.s&&RF.o<0,'r')}<small>Ранг</small>${chips2('r',[[-1,'Все'],[0,'Маг.'],[1,'Редк.'],[2,'Лег.']],RF.r)}<small>Эффект</small>${chips2('s',[['','Все']].concat(ST),RF.s)}<small>Руда</small>${chips2('o',[[-1,'Все']].concat(NM.map((n,i)=>[i,n])),RF.o)}</div>`}
 let all=[];for(let id=0;id<36;id++)all.push(id);all=all.filter(id=>{const q=rinfo(id);return (RF.r<0||q.r===RF.r)&&(RF.o<0||q.o===RF.o)&&(!RF.s||q.ps===RF.s||q.gs===RF.s)});h+=all.length?runeGrid(all,eqc,true):'<small>Ничего не найдено</small>'}
 h+='</div>';return h}
-const RSXflt=()=>RSX.flt;
 function rebImg(){return IMG.reb||''}
 function vMore(){const need=rbNeed(),can=S.tot>=need;let h=cd(`<img src='${rebImg()}'>`,'Перерождение','Уровень '+S.pc+'. За забег нужно '+fmt(need)+', сейчас '+fmt(S.tot),'rb',btn('pres',can?'Переродиться':'Не хватает '+fmt(need-S.tot),!can,'p'))+`<div class=bar style='margin:-2px 8px 6px'><i style='width:${Math.min(100,S.tot/need*100)}%'></i></div>`;
 if(OFF>0)h+=cd(ic('clock'),'Оффлайн: +'+fmt(OFF),Ads.browserBonus()?'Удвоить доход':'Удвоить за рекламу',null,btn('off','Ещё ×2',0,'g'));
@@ -299,7 +341,8 @@ if((x[0]==='nv'||x[0]==='sb')&&$('panel'))$('panel').scrollTop=0;
 if(a==='gup'){$('mw').classList.add('gh');return}if(a==='gdn'){$('mw').classList.remove('gh');return}if(a==='lg'){openM('log');return}
 if(x[0]==='tg'){RSX[y]=!RSX[y];render();return}
 if(x[0]==='qe'){if(!quickEquip(y))return msg('Нет подходящих рун',false);msg('Руны надеты',true);sfx('claim');fin();return}
-if(x[0]==='cg'){CHX[y]=!CHX[y];openM('ch');return}if(x[0]==='cga'){CATS.forEach(c=>{CHX[c.id]=y==='1'});openM('ch');return}if(a==='chn'){openM('ch');return}
+if(x[0]==='cg'||x[0]==='cga'){toggleChances(y,x[0]==='cga');return}
+if(a==='chn'){openM('ch');return}
 if(x[0]==='tn'){tapNick(i);return}
 if(x[0]==='sl'){const s=S.sh[i],b=lvBase(i),k=Math.min(kf(b,LVR,s.l),MAXLV-s.l);if(k>0&&pay(lc(b,LVR,s.l,k)))s.l+=k;fin();return}
 if(x[0]==='sm'){const s=S.sh[i];if(s.m<MAXM&&pay(hireC(i,s.m)))s.m++;fin();return}
@@ -369,10 +412,6 @@ while(sp){const p=st[--sp];a[p*4+3]=0;const px=p%w;if(px>0)push(p-1);if(px<w-1)p
 defr(a,w,h,i=>dist(i/4)<2800,1);x.putImageData(d,0,0);return c}
 const _pa7=postAssets;postAssets=function(){fixPush();_pa7()};
 async function patch7(){const top=$('top');if(top&&!$('rbc')){const c=document.createElement('div');c.id='rbc';c.className='chip';c.innerHTML="<img id=rbi style='width:26px;height:26px;object-fit:contain'><span id=rbn>"+S.pc+"</span>";top.querySelector('.chip').after(c)}
-const mw=$('mw');
-if(mw&&!$('gup')){
-  mw.insertAdjacentHTML('beforeend',`<button id=gup aria-label="Скрыть награды" class=arrbtn data-a=gup><i class='tri up'></i></button><button id=gdn aria-label="Показать награды" class=arrbtn data-a=gdn><i class='tri dn'></i></button>`);
-}
 dlgInit();
 const im=await ldImg('Rebirt.png');if(im){SHT.reb=im;const c=cropC('reb',[181,187,940,883],64);if(c){IMG.reb=c.toDataURL();const e=$('rbi');if(e)e.src=IMG.reb}}
 const fs=await ldImg('sistem_settings.jpg'),fa=await ldImg('Sistem_awards_panel.jpg');let css='';if(fs){SHT.fs=fs;css+='#md[data-k=set] .mc{border-image:url('+cropC('fs',[22,80,628,1144],500).toDataURL()+') 12 fill/14px stretch!important}'}if(fa){SHT.fa=fa;css+='#md[data-k=gift] .mc{border-image:url('+cropC('fa',[22,100,628,708],500).toDataURL()+') 14 fill/14px stretch!important}'}if(css){const s2=document.createElement('style');s2.textContent=css;document.head.appendChild(s2)}}

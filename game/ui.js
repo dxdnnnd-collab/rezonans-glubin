@@ -13,7 +13,13 @@ const crewImg=k=>crop('crew',CREW[k],'c'+k,80);
 function buildUI(){document.documentElement.dataset.th=S.th;
 $('app').innerHTML=`<svg width=0 height=0 style='position:absolute'>${Object.keys(ICONS).map(k=>`<symbol id=i-${k} viewBox='0 0 24 24'>${ICONS[k]}</symbol>`).join('')}</svg>
 <div id=top><button class=gear data-a=set aria-label="Настройки">${ic('gear')}</button><div id=clk></div><div class=sp1></div><div class=chip data-a='nv:s'><span id=cn></span><button class=pl data-a='nv:s'>+</button></div><div class=chip data-a='nv:s'><span id=sn></span><button class=pl data-a='nv:s'>+</button></div></div>
-<div id=mw><button id=gift class=ov data-a=gift>${ic('gift')}<span id=gt></span></button><button id=x2 class=ov data-a=ad></button><div id=mine><canvas id=cv></canvas></div></div>
+<div id=mw><div id=mine>
+  <button id=gift class=ov data-a=gift aria-label="Награды за вход">${ic('gift')}<span id=gt></span></button>
+  <button id=gup aria-label="Скрыть награды" class=arrbtn data-a=gup><i class='tri up'></i></button>
+  <button id=gdn aria-label="Показать награды" class=arrbtn data-a=gdn><i class='tri dn'></i></button>
+  <button id=x2 class=ov data-a=ad></button>
+  <canvas id=cv></canvas>
+</div></div>
 <div id=mineTools>
   <span id=depth></span>
   <button id=shift data-a=report aria-label="Сводка смены">
