@@ -1,0 +1,150 @@
+/* Lay out the game inside the visible, unobstructed part of the phone. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --visible-height: 100vh;
+  --visible-top: 0px;
+  --ad-space: 0px;
+  --game-height: calc(var(--visible-height) - var(--safe-top) - var(--safe-bottom) - var(--ad-space));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@supports (height:100dvh) { :root { --visible-height:100dvh } }
+body {
+  position:fixed;
+  inset: var(--visible-top) 0 auto;
+  height:var(--visible-height);
+  padding:var(--safe-top) var(--safe-right) calc(var(--safe-bottom) + var(--ad-space)) var(--safe-left);
+  background:radial-gradient(ellipse at center, var(--p2), var(--bg) 72%);
+}
+#app {
+  max-width:540px;
+  padding:0;
+  margin:0 auto;
+  background:var(--bg);
+  height:100%;
+  min-height:0;
+  box-shadow:0 0 32px #02061680;
+  isolation:isolate;
+}
+#top,#subt,#nav,#msg { flex:none }
+#panel,#mb,#mine,#db,.afkc { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; min-height:0 }
+#panel { scroll-padding-bottom:10px; padding-bottom:12px }
+#mw { height:clamp(115px,calc(var(--game-height)*.387),315px) }
+#mine { height:100%; scrollbar-width:none; background:#1a1410 }
+#mine::-webkit-scrollbar { display:none }
+#cv { touch-action:pan-y pinch-zoom }
+#app #msg { min-height:0; height:auto; line-height:1.3; padding:4px 8px; max-height:min(70px,calc(var(--game-height)*.1)) }
+#msg:empty { display:none }
+#nav { padding:0; z-index:5; min-height:50px }
+#nav.atlas,#subt.atlas { position:relative; padding:0; border:0 }
+#nav.atlas { height:clamp(52px,13.8vw,68px) }
+#subt.atlas { height:clamp(44px,11vw,52px); margin:2px 0 }
+.atlas button {
+  position:absolute;
+  padding:0!important;
+  margin:0;
+  border:0;
+  border-radius:0;
+  font-size:0!important;
+  color:transparent;
+}
+#nav.atlas button .ic {display:none}
+#subt.atlas button:first-child:not(.on), #nav.atlas button#nvm:not(.on) {
+  filter:hue-rotate(185deg) saturate(.75) brightness(.7);
+}
+#subt.atlas button:not(:first-child).on, #nav.atlas button:not(#nvm).on {
+  filter:sepia(1) saturate(4.5) hue-rotate(-12deg) brightness(1.2);
+}
+.atlas button::after {content:"";position:absolute;inset:-4px -1px}
+#nav button:focus-visible,#subt button:focus-visible {outline:2px solid #fff;outline-offset:-3px}
+.md, #mg, #boot {
+  inset:calc(var(--visible-top) + var(--safe-top)) var(--safe-right) auto var(--safe-left);
+  height:var(--game-height);
+  padding:12px;
+}
+.md .mc,#md[data-k=log] .mc,#mg .bx {max-height:100%;min-height:0}
+#mg .bx { overflow-y:auto }
+#md .mh, #dlg .mh,#dbt {flex:none}
+#md .xb {flex:none;width:40px;height:40px}
+#md #mb input,#md #mb select,#panel input {font-size:16px;user-select:text;-webkit-user-select:text;min-width:0}
+#md #mb input[type=range]{height:30px}
+#app #panel .row .btn:not(.i),#mb .btn:not(.i),#dbt .btn {min-height:38px}
+#app #panel .row .btn.i,#mb .btn.i {min-width:28px;height:28px}
+#app #panel .ca {min-width:0}
+#panel .row b,#panel .btn,#mb .btn {overflow-wrap:anywhere;white-space:normal}
+#panel .row>.ca .btn { min-width:max-content; flex:1 1 auto }
+#app #panel .row small {font-size:12px;line-height:1.35}
+#app .hdrow,#mb .hdrow {min-height:40px}
+#app #top .gear {width:40px!important;height:40px!important}
+#top .chip {min-width:0;font-variant-numeric:tabular-nums}
+#top .chip span {max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#top .ic,#top #rbi,#top .gear,#top #clk {flex:none}
+#top .chip .pl {flex:none}
+#app #mw .arrbtn {height:28px}
+#app #mw #logb {min-height:30px;min-width:50px}
+#app #gift {min-height:48px}
+#app #x2 {min-height:30px}
+#app #panel .tprow {min-height:62px}
+#app .nk {color:#fff;min-height:30px;overflow-wrap:anywhere}
+#app .tprow {color:#fff}
+#app .tprow .idl {opacity:.95}
+#app .tprow small {max-width:28%}
+#app .row:has(>.ca) .ci {grid-column:1}
+#app #panel .row:has(>.ca) {grid-template-columns:46px minmax(0,1fr)}
+#app #nav,#app #subt {color:#fff}
+#app .bt > .btn.i {justify-self:center}
+#app .tile b, #mb .tile b {font-size:12px}
+#app .tile img {display:block;margin:auto}
+#app .tile,#mb .tile {min-width:0}
+#app #panel .tile .btn {padding:5px 2px}
+#app .tile .pill,#mb .tile .pill {display:inline-block;max-width:100%;white-space:normal}
+#app #panel .grid .tile {display:flex;flex-direction:column;gap:3px}
+#app #panel .grid .tile .w {margin-top:auto}
+#app #panel .grid .tile img {margin:0 auto}
+#app #panel .ca:empty {display:none}
+#app #panel .seg {flex-wrap:wrap}
+.seg button {min-height:38px}
+#app #nav button:active,#app #subt button:active,.btn:not(:disabled):active {
+  transform:translateY(1px);filter:brightness(1.18)
+}
+#app .hdrow,[data-a]:not(:disabled),button:not(:disabled) {cursor:pointer}
+#app #panel .btn:disabled {opacity:.6}
+#app #panel .tprow .nk {max-width:100%}
+#top .chip:not(#rbc) {cursor:pointer}
+#afk .afkc {max-height:calc(100% - 24px);overflow-y:auto;overflow-x:hidden;padding-top:12px}
+#afk .afkbn {position:static;transform:none;display:block;margin:auto}
+#afk .afkx {top:8px;right:8px}
+#afk .afkbtn {max-height:60px;object-fit:contain}
+@media (orientation:landscape) and (min-width:560px) {
+  #app {
+    display:grid; max-width:1060px;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-areas:"top tabs" "scene panel" "feed nav";
+  }
+  #top {grid-area:top}
+  #mw {grid-area:scene;height:auto;min-height:0}
+  #subt {grid-area:tabs;align-self:center}
+  #app #msg {grid-area:feed;max-height:48px;align-self:center}
+  #panel {grid-area:panel}
+  #nav {grid-area:nav}
+  #nav.atlas {height:52px}
+  #subt.atlas {height:42px;margin:0}
+  #app #top .pl,#app #top #clk .ic,#app #top #clk::after {display:none}
+  #app #top .chip,#app #top #clk {font-size:11px;padding:3px;gap:2px}
+  #app #top {gap:3px;padding:2px;min-height:44px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .sparkp {display:none}
+  .nug,#gift {animation:none!important;transition:none!important}
+}
+#boot {flex-direction:column;gap:15px;background:radial-gradient(circle at 50% 40%,#243981,#080f32 65%)}
+#boot img {border-radius:23px;box-shadow:0 12px 32px #02082099}
+#boot strong {font-size:24px;color:#ffe7a5;letter-spacing:.01em}
+#boot progress {width:min(78%,280px);height:14px;accent-color:#ffc83d}
+#loading {font-size:14px;color:#c8d6ff}
+.install {padding:12px;margin-block:12px;background:#1d2f7033;border:1px solid var(--bd2);border-radius:12px}
+.install p {line-height:1.45}

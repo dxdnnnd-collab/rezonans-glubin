@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1030">
+<meta name="description" content="Добывайте руду в ритме, собирайте руны и развивайте свою шахту.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Резонанс">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/mine-180.png">
+<link rel="icon" type="image/png" href="icons/mine-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="offline" content="worker.js">
+<title>Резонанс Глубин</title>
+<link rel="stylesheet" href="game/style.css">
+<link rel="stylesheet" href="game/mobile.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="boot" role="status">
+  <img src="icons/mine-180.png" alt="" width="100" height="100">
+  <strong>Резонанс Глубин</strong>
+  <progress id="progress" value="0" max="1"></progress>
+  <span id="loading">Запускаем шахту…</span>
+  <noscript>Для игры нужен JavaScript.</noscript>
+</div>
+<script src="game/platform.js"></script>
+<script src="game/data.js"></script>
+<script src="game/engine.js"></script>
+<script src="game/audio.js"></script>
+<script src="game/scene.js"></script>
+<script src="game/ui.js"></script>
+<script src="game/main.js"></script>
+<script src="game/v4.js"></script>
+<script src="game/v5.js"></script>
+<script src="game/v6.js"></script>
+<script src="game/v7.js"></script>
+<script>main().catch(error => {
+  console.error(error);
+  const boot = document.getElementById('boot');
+  if (boot) {
+    const retry = document.createElement('button');
+    retry.className = 'btn';
+    retry.textContent = 'Повторить';
+    retry.onclick = () => location.reload();
+    boot.textContent = 'Не удалось загрузить игру. Проверьте подключение.';
+    boot.append(retry);
+  }
+});</script>
+</body>
+</html>
