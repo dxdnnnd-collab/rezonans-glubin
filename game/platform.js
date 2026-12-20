@@ -82,12 +82,18 @@ const Ads = (() => {
   function banner() {
     const ad = plugin();
     if (!ad) return;
+    if (navigator.onLine===false) {
+      // Starting in airplane mode must not leave empty space above the tabs.
+      addEventListener('online',banner,{once:true});
+      return;
+    }
     if (!bannerTask) bannerTask = showBanner(ad);
     return bannerTask;
   }
   async function rewarded(signal) {
     const ad=plugin();
     if(!ad)return !isNative;
+    if(navigator.onLine===false)return false;
     const handles=[];
     let timer,finish,done=false;
     const result=new Promise(resolve=>{
@@ -136,6 +142,7 @@ const Ads = (() => {
 })();
 
 const publicGameUrl='https://dxdnnnd-collab.github.io/rezonans-glubin/';
+const gameVersion=document.querySelector('meta[name=game-version]')?.content;
 async function shareGame(){
   const options={title:'Резонанс Глубин',url:publicGameUrl};
   try{
@@ -207,6 +214,7 @@ const webApp = (() => {
       ? '<p>В Safari нажмите «Поделиться» → «На экран Домой». Если появится переключатель «Открывать как веб-приложение», включите его и нажмите «Добавить».</p>'
       : '<p>В меню браузера выберите «Установить приложение» или «Добавить на главный экран». На iPhone откройте Safari → «Поделиться» → «На экран Домой».</p>';
     return '<section class="install"><b>'+(standalone()?'Автономный режим':'Игра на телефоне')+'</b>'+install+
+      (!apple&&!standalone()?'<a class="btn w android-download" href="'+publicGameUrl+'rezonans-glubin.apk" download>Скачать APK для Android</a>':'')+
       '<p class="mu" id="offline-status">'+status+'</p>'+
       '<button class="btn g w" id="reload-game" data-a="reload-game" '+(newVersion?'':'hidden')+'>Сохранить и перезапустить</button></section>';
   }

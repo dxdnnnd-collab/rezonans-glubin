@@ -86,20 +86,28 @@ function bindLifecycle(){
   if(!isNative)return;
   const app=window.Capacitor?.Plugins?.App;
   if(!app?.addListener)return;
-  app.addListener('appStateChange',({isActive})=>{
+  // Capacitor's injected bridge returns a handle directly. Its JS proxy
+  // returns a promise. Neither a missing hook nor a failed one should stop play.
+  async function listen(event,callback){
+    try{await app.addListener(event,callback)}
+    catch{console.warn('Недоступно событие приложения',event)}
+  }
+  listen('appStateChange',({isActive})=>{
     nativeAway=!isActive;
     updateVisibility();
-  }).catch(()=>{});
+  });
   if(nativePlatform==='android'){
-    app.addListener('backButton',()=>{
-      if(!dismissLayer()&&!adBusy)app.minimizeApp().catch(()=>{});
-    }).catch(()=>{});
+    listen('backButton',async()=>{
+      if(dismissLayer()||adBusy)return;
+      try{await app.minimizeApp?.()}catch{save()}
+    });
   }
 }
 function dismissLayer(){
   // Back always chooses cancel for a confirmation, never a purchase or reset.
   if($('dlg').style.display==='flex')$('dbt').lastElementChild?.click();
   else if($('afk')?.style.display==='flex')act('afkx');
+  else if(MD==='notices')openM('set');
   else if(MD)closeM();
   else if(dg){dg=null;$('mg').style.display='none'}
   else if(tab!=='m'||sub!=='b'){tab='m';sub='b';$('panel').scrollTop=0;render()}
@@ -139,13 +147,13 @@ function tick(force=false){
   A.forEach((a,i)=>{
     if(S.ac.includes(i)||!a.f())return;
     S.ac.push(i);refresh();msg('Награда: '+a.n,true);
-    PQ.push(['Достижение',esc7(a.n)+' · +1% к доходу']);
+    rewardWindows.queue('Достижение',[[null,esc7(a.n)+' · +1% к доходу']]);
     sfx('claim');vib([20,40,20]);
   });
   const busy=interacting();
   if(!busy){
     renderMsg();
-    showRewards();
+    rewardWindows.show();
     render();
   }
   if(!busy&&(MD==='sell'||MD==='gift'||MD==='report'||MD==='ch')){

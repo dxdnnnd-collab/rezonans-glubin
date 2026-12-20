@@ -72,6 +72,7 @@ function normalizeProgress(raw) {
     const count=level(raw.rn?.[i],Number.MAX_SAFE_INTEGER);
     if(count)out.rn[i]=count;
   }
+  out.rewardNotices=rewardWindows.restore(out,raw.rewardNotices);
   const remaining={...out.rn};
   function equip(id,where,slot){
     if(Number.isInteger(id)&&remaining[id]>0){where[slot]=id;remaining[id]--}
@@ -97,6 +98,7 @@ function normalizeProgress(raw) {
 }
 
 function readProgress(){
+  if(typeof failedGameFile!=='undefined'&&failedGameFile)return DEF();
   try{
     const stored=localStorage.getItem(saveKey);
     if(!stored)return DEF();

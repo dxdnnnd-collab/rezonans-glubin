@@ -70,6 +70,7 @@ function runeText(id){const q=rinfo(id);let t=`<p><b>Личный эффект:<
 function mdContent(k){
 if(k==='report')return reportHTML();
 if(k==='set')return settingsHTML();
+if(k==='notices')return rewardWindows.panel();
 if(k==='adm')return adminHTML();
 if(k==='promo-editor')return campaignForm();
 if(k==='sell')return sellHTML();
@@ -88,7 +89,10 @@ return ['','']}
 function giftHTML(){const dm=S.pt/60,wm=S.ptw/60;let h=`<div class=seg><button data-a='gt:d' class='${GT==='d'?'on':''}'>Ежедневная</button><button data-a='gt:w' class='${GT==='w'?'on':''}'>Еженедельная</button></div>`;
 const L=GT==='d'?DAILY:WEEKLY,cl=GT==='d'?S.dcl:S.wcl,mn=GT==='d'?dm:wm;h+=`<p class=mu>Время в игре ${GT==='d'?'сегодня':'на этой неделе'}: ${fmtT(mn*60)}</p>`;
 L.forEach((r,i)=>{const ok=mn>=r.m,got=cl.includes(i),txt=[r.c?'монеты на '+fmtT(r.c)+' дохода':'',r.p?POT[r.p[0]].n+' ×'+r.p[1]:''].filter(Boolean).join(' + ');h+=`<div class='row'><div class=cb><b>${r.m>=60?(r.m/60)+' ч':r.m+' мин'} в игре</b><small>${txt}</small><div class=bar><i style='width:${Math.min(100,mn/r.m*100)}%'></i></div></div>${btn('gc:'+i,got?'Получено':ok?'Забрать':'Ещё нет',got||!ok,'g')}</div>`});return [GT==='d'?'Ежедневная награда':'Еженедельная награда',h]}
-function settingsHTML(){const tl=trackList();let h=`${webApp.settings()}${btn('share-game','Поделиться игрой',0,'w')}${archiveUI()}<p><b>Оформление</b></p><div class=seg><button data-a='th:twi' class='${S.th==='twi'?'on':''}'>Сумерки</button><button data-a='th:sys' class='${S.th==='sys'?'on':''}'>Системное</button></div>
+function settingsHTML(){
+const tl=trackList();
+let h=btn('notices','Окна наград',0,'p w')+btn('chn','Шансы',0,'p w')+
+  `${webApp.settings()}${btn('share-game','Поделиться игрой',0,'w')}${archiveUI()}<p><b>Оформление</b></p><div class=seg><button data-a='th:twi' class='${S.th==='twi'?'on':''}'>Сумерки</button><button data-a='th:sys' class='${S.th==='sys'?'on':''}'>Системное</button></div>
 <p><b>${ic('music')} Звук</b></p><p class=mu>Музыка</p><input type=range data-r=vm min=0 max=100 value=${Math.round(S.vm*100)}><p class=mu>Звуковые эффекты</p><input type=range data-r=vs min=0 max=100 value=${Math.round(S.vs*100)}>${btn('mute',S.mute?'Включить звук':'Выключить звук',0,'p w')}
 <p><b>Телефон</b></p>
 ${btn('eco','Энергосбережение · '+(S.eco?'30 кадров/с':'выкл.'),0,'w')}
@@ -98,21 +102,22 @@ tl.forEach((t,i)=>{h+=`<div class=row><div class=cb><b>${esc7(t.n)}</b><small>${
 h+=btn('ta','Добавить свой трек ('+CUST.length+'/3)',CUST.length>=3,'p w');
 h+=`<p><b>Айди</b></p><p class=mu>Хранится на устройстве. В рейтинге показывается публичный ID или последние 5 символов. Не делитесь личным ID.</p><input type=text readonly value='${esc7(S.dev)}'>${btn('idc','Скопировать',0,'g w')}<input type=text id=idi placeholder='Введите ID рейтинга'>${btn('idr','Восстановить',0,'p w')}
 <p><b>Гифт-код</b></p><input type=text id=ci placeholder='Введите код' autocapitalize=characters>${btn('redeem','Активировать',0,'g w')}
-<p><b>Аккаунт</b></p><p class=mu>Прогресс хранится на устройстве. ID используется для рейтинга и гифт-кодов, он не восстанавливает шахты.</p>${btn('adm','Админ-панель',0,'w')}`;return ['Настройки',h]}
+<p><b>Аккаунт</b></p><p class=mu>Прогресс хранится на устройстве. ID используется для рейтинга и гифт-кодов, он не восстанавливает шахты.</p>${btn('adm','Админ-панель',0,'w')}`;return ['Настройки'+(gameVersion?' <small class=version>'+gameVersion+'</small>':''),h]}
 function adminHTML(){return ['Админ-панель',btn('promo-editor','Реклама для всех',false,'p w')+`<p class=mu>Создание кода активации. Раздайте код игрокам — они вводят его в Настройках.</p><input type=text id=ac placeholder='Код активации (например SUMMER24)'>${btn('rnd','Случайный код',0,'w')}<select id=ak><option value=money>Деньги (значение = секунд дохода)</option><option value=boost>Бонус-множитель (значение = ×, доп. = секунд)</option><option value=stones>Духовные камни (значение = количество)</option><option value=potion>Зелье (значение = номер 0-4, доп. = штук)</option><option value=rune>Руна Лидера (значение = 1)</option></select><input type=number id=av placeholder='Значение'><input type=number id=ad placeholder='Дополнительно (секунды / штук)'><input type=number id=am placeholder='Сколько игроков' value=100><input type=number id=ay placeholder='Срок жизни, дней (пусто = бессрочно)'>${btn('mk','Создать код',0,'g w')}<p class=mu>Зелья: 0 дохода, 1 клика, 2 удачи, 3 мешок монет, 4 каскада.</p>`]}
 function pay(c){if(S.c>=c){S.c-=c;S.upg++;sfx('buy');return true}sfx('err');return false}
 function giveR(r){
   const rewards=[];
-  if(r.c){const amount=Math.max(ips()*r.c,500);add(amount);rewards.push('Монеты: +'+fmt(amount))}
+  if(r.c){const amount=Math.max(ips()*r.c,500);add(amount);rewards.push(['coin','Монеты: +'+fmt(amount)])}
   if(r.p){
     const [id,count]=r.p;
     S.pot[id]=(S.pot[id]||0)+count;
-    rewards.push(POT[id].n+' ×'+count);
+    rewards.push(['p'+id,POT[id].n+' ×'+count]);
   }
-  return rewards.join('<br>');
+  return rewards;
 }
 async function act(a,el){const [x,y,z]=a.split(':'),i=+y;
 if(a==='close')return closeM();
+if(a==='notices'||a.startsWith('notice-')||x==='hide-repeat')return rewardWindows.action(x,y,el);
 if(x==='offer')return confirmOffer(y);
 if(a==='adm-back')return openM('adm');
 if(a.startsWith('promo-'))return campaignAction(a);
@@ -135,7 +140,7 @@ else if(x==='nv'){tab=y;sfx('tap')}else if(x==='sb'){sub=y;sfx('tap');if(y==='t'
 else if(x==='info')openM('i:'+a.slice(5));
 else if(a==='set')openM('set');else if(a==='gift')openM('gift');else if(a==='sell')openM('sell');
 else if(x==='gt'){GT=y;openM('gift')}
-else if(x==='gc'){const L=GT==='d'?DAILY:WEEKLY,cl=GT==='d'?S.dcl:S.wcl,r=L[i],mn=(GT==='d'?S.pt:S.ptw)/60;if(r&&mn>=r.m&&!cl.includes(i)){cl.push(i);const reward=giveR(r);sfx('claim');save();msg('Награда получена!',true);PQ.push(['Награда получена',reward])}openM('gift')}
+else if(x==='gc'){const L=GT==='d'?DAILY:WEEKLY,cl=GT==='d'?S.dcl:S.wcl,r=L[i],mn=(GT==='d'?S.pt:S.ptw)/60;if(r&&mn>=r.m&&!cl.includes(i)){cl.push(i);const reward=giveR(r);sfx('claim');rewardWindows.queue('Награда получена',reward);save();msg('Награда получена · '+reward.map(item=>item[1]).join(', '),true)}openM('gift')}
 else if(a==='th:twi'||a==='th:sys'){S.th=y;document.documentElement.dataset.th=S.th;openM('set')}
 else if(a==='mute'||a==='vibration'||a==='eco'){
   S[a]=S[a]?0:1;
@@ -164,7 +169,7 @@ else if(x==='el'||x==='wl'){
   if(count>0 && pay(lc(base,1.5,target.l,count)))target.l+=count;
 }
 else if(x==='eg'){if(!S.el.mg&&pay(2500))S.el.mg=1}else if(x==='wg'){if(!S.wh.mg&&pay(2000))S.wh.mg=1}
-else if(x==='qc'){const m=S.ms[i];if(S[m.k]-m.p0>=m.tg){const q=Math.max(ips()*240,200);add(q);S.mc++;PQ.push(["Миссия выполнена","Монеты: +"+fmt(q)]);S.ms[i]=newM(S.ms.map(z=>z.k));msg('Миссия выполнена! +'+fmt(q),true);sfx('claim');vib([20,40,20])}}
+else if(x==='qc'){const m=S.ms[i];if(S[m.k]-m.p0>=m.tg){const q=Math.max(ips()*240,200);add(q);S.mc++;rewardWindows.queue('Миссия выполнена',[['coin','Монеты: +'+fmt(q)]]);S.ms[i]=newM(S.ms.map(z=>z.k));msg('Миссия выполнена! +'+fmt(q),true);sfx('claim');vib([20,40,20])}}
 else if(a==='dyn')dyn();
 else if(a==='name'){
   const name=$('nm').value.trim().slice(0,16);
@@ -209,7 +214,7 @@ function boom(){
   burst(W*.5,SH+40,'#ff9a3c',60,240,1.2);
   const title=perfect?'Идеальное попадание!':'Взрыв!';
   msg(title+' +'+fmt(amount),true);
-  PQ.push([title,'Монеты: +'+fmt(amount)]);
+  rewardWindows.queue(title,[['coin','Монеты: +'+fmt(amount)]]);
   dg=null;
   $('mg').style.display='none';
   save();render();

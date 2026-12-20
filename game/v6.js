@@ -20,7 +20,7 @@ async function ldImg(file) {
       asset.onerror=()=>resolve(null);
       asset.src=RAW+file+(attempt?'?retry='+attempt:'');
     });
-    if(image||isNative)return image;
+    if(image)return image;
   }
   return null;
 }
@@ -33,7 +33,7 @@ function setProg(n,total) {
 }
 async function loadSheet([key,file,mode]){
   const image=await ldImg(file);
-  if(!image)throw new Error('Не найден ресурс '+file);
+  if(!image)throw Object.assign(new Error('Не найден ресурс '+file),{asset:file});
   SHT[key]=mode===1?keyBg(image):mode===2?keyDark(image):image;
 }
 function cropC(sh,r,mx){const im=SHT[sh];if(!im)return null;const s=mx?Math.min(1,mx/Math.max(r[2],r[3])):1,c=document.createElement('canvas');c.width=Math.max(1,Math.round(r[2]*s));c.height=Math.max(1,Math.round(r[3]*s));c.getContext('2d').drawImage(im,r[0],r[1],r[2],r[3],0,0,c.width,c.height);return c}

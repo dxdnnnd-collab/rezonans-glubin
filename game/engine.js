@@ -1,6 +1,6 @@
 const RH=76,SH=150,MAXS=12,BP=.75,MAXLV=30,MAXM=5;
 const uuid=()=>{try{return crypto.randomUUID()}catch(e){return String(Math.random()).slice(2)+String(Date.now())}};
-const DEF=()=>({c:0,tot:0,all:0,sh:[{l:1,m:1,mg:0,st:0}],el:{l:1,mg:0},wh:{l:1,mg:0},ing:0,pc:0,tc:0,ore:0,upg:0,gc:0,mc:0,pf:0,ms:[],ac:[],bm:1,be:0,fm:1,fe:0,t:Date.now(),name:'',day:'',streak:0,dyn:0,sp:100,up:{},rn:{},eq:{},board:null,myth:[0,0,0,0,0,0],mcd:[0,0,0,0,0,0],mt:{},uq:0,top1:0,topName:'',pot:{},pe:{},bst:{},sell:{sp:[],eq:null,ph:Math.random()*6},pt:0,ptw:0,dk:'',wk:'',dcl:[],wcl:[],th:'twi',vm:.5,vs:.8,mute:0,trk:0,eco:0,vibration:1,dev:uuid()});
+const DEF=()=>({c:0,tot:0,all:0,sh:[{l:1,m:1,mg:0,st:0}],el:{l:1,mg:0},wh:{l:1,mg:0},ing:0,pc:0,tc:0,ore:0,upg:0,gc:0,mc:0,pf:0,ms:[],ac:[],bm:1,be:0,fm:1,fe:0,t:Date.now(),name:'',day:'',streak:0,dyn:0,sp:100,up:{},rn:{},eq:{},board:null,myth:[0,0,0,0,0,0],mcd:[0,0,0,0,0,0],mt:{},uq:0,top1:0,topName:'',pot:{},pe:{},bst:{},sell:{sp:[],eq:null,ph:Math.random()*6},pt:0,ptw:0,dk:'',wk:'',dcl:[],wcl:[],th:'twi',vm:.5,vs:.8,mute:0,trk:0,eco:0,vibration:1,rewardNotices:{seen:[],hidden:[]},dev:uuid()});
 let S=readProgress();
 try{
   const device=localStorage.getItem('rg_id');

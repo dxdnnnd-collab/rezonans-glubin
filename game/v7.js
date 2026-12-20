@@ -59,38 +59,37 @@ function drops(i,n){
   roll(ordinary,grantRune);
   roll(myth,grantMyth);
 }
-function grantRune(i){const r=Math.random(),rk=r<.75?0:r<.97?1:2,id=i*3+rk;S.rn[id]=(S.rn[id]||0)+1;const q=rinfo(id);msg('Выпала '+q.name+'!',true);sfx('rune');burst(W*.5,SH+(i+.5)*RH,RCOL[rk],24,140,1);FLASH=.5;vib([30,40,30]);PQ.push(['Выпала руна!',`<div class=tile style='margin:0 auto;width:130px'><img src='${runeImg(id)}'><div><b>${q.name}</b></div></div>`+runeText(id)])}
-function grantMyth(){const k=Math.floor(Math.random()*6);S.myth[k]++;msg('МИФИЧЕСКАЯ РУНА: '+MYTH[k].n+'!',true);sfx('rune');FLASH=1;SHK=12;burst(W*.5,SH+60,MYTH[k].c,60,220,1.4);vib([60,40,60]);PQ.push(['Мифическая руна!',`<div class=tile style='margin:0 auto;width:130px'><img src='${mythImg(k)}'><div style='color:${MYTH[k].c}'><b>${MYTH[k].n}</b></div></div><p>${MYTH[k].d}.</p>`])}
+function grantRune(i){
+  const r=Math.random(),rk=r<.75?0:r<.97?1:2,id=i*3+rk;
+  S.rn[id]=(S.rn[id]||0)+1;
+  const q=rinfo(id);
+  const visible=rewardWindows.queue('Выпала руна!',[['r'+id,()=>
+    `<div class=tile style='margin:0 auto;width:130px'><img src='${runeImg(id)}'><div><b>${q.name}</b></div></div>`+runeText(id)
+  ]]);
+  msg('Выпала '+q.name[0].toLowerCase()+q.name.slice(1)+'!',true,!visible);
+  sfx('rune');burst(W*.5,SH+(i+.5)*RH,RCOL[rk],24,140,1);FLASH=.5;vib([30,40,30]);
+}
+function grantMyth(){
+  const k=Math.floor(Math.random()*MYTH.length);
+  S.myth[k]++;
+  const visible=rewardWindows.queue('Мифическая руна!',[['m'+k,()=>
+    `<div class=tile style='margin:0 auto;width:130px'><img src='${mythImg(k)}'><div style='color:${MYTH[k].c}'><b>${MYTH[k].n}</b></div></div><p>${MYTH[k].d}.</p>`
+  ]]);
+  msg('МИФИЧЕСКАЯ РУНА: '+MYTH[k].n+'!',true,!visible);
+  sfx('rune');FLASH=1;SHK=12;burst(W*.5,SH+60,MYTH[k].c,60,220,1.4);vib([60,40,60]);
+}
 function dlgInit(){if($('dlg'))return;const d=document.createElement('div');d.id='dlg';d.className='md';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','dt');d.style.cssText='display:none;z-index:40';d.innerHTML="<div class=mc><div class=mh><b id=dt></b></div><div id=db style='padding:10px 12px;overflow-y:auto;font-size:14px;line-height:1.4'></div><div id=dbt style='display:flex;gap:8px;padding:0 12px 12px'></div></div>";document.body.appendChild(d)}
 function showDlg(t,h,btns){dlgInit();$('dt').innerHTML=t;$('db').innerHTML=h;$('db').scrollTop=0;$('dbt').innerHTML=btns.map((b,i)=>`<button class='btn ${b[1]}' style='flex:1' data-dlg='${i}'>${b[0]}</button>`).join('');DLGB=btns;$('dlg').style.display='flex';sfx('open')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dlg]');if(!b)return;e.stopPropagation();const f=DLGB[+b.dataset.dlg];$('dlg').style.display='none';sfx('close');if(f&&f[2])f[2]();showGiftNotice()},true);
-// Rewards are already credited. Collect repeated notices in a readable list
-// and never interrupt typing, mining, the timing game, or an ad confirmation.
+// A delayed gift redemption never replaces another open dialog.
 function showGiftNotice(){
   if(!giftNotices.length||paused||adBusy||dg||$('dlg')?.style.display==='flex'||$('afk')?.style.display==='flex')return;
-  showDlg('Поздравляем!',giftNotices.shift(),[['Продолжить','g']]);
-}
-function showRewards(){
-  if(paused||adBusy||redeeming||giftNotices.length||dg||!PQ.length||$('afk')?.style.display==='flex')return;
-  if($('dlg')?.style.display==='flex'||['adm','set','promo-editor'].includes(MD)||document.activeElement?.matches('input,select'))return;
-  if(tab==='m'&&sub==='b'&&!MD)return;
-  const items=PQ.splice(0,8);
-  const [title,body]=items[0];
-  const groups=new Map();
-  for(const [name,details] of items){
-    const key=name+'\n'+details;
-    if(!groups.has(key))groups.set(key,{name,details,count:0});
-    groups.get(key).count++;
-  }
-  const list=[...groups.values()].map(item=>
-    '<article class="reward-item"><b>'+item.name+(item.count>1?' ×'+item.count:'')+'</b><div>'+item.details+'</div></article>'
-  ).join('');
-  const actions=PQ.length?[['Далее ('+PQ.length+')','g',showRewards],['Закрыть все','p',()=>PQ.length=0]]:[['Продолжить','g']];
-  showDlg(items.length>1?'Ваши награды':title,items.length>1?list:body,actions);
+  const {key,body}=giftNotices.shift();
+  showDlg('Поздравляем!',body+rewardWindows.shortcut(key),[['Продолжить','g']]);
 }
 function askAd(info){return new Promise(res=>showDlg(Ads.browserBonus()?'Получить бонус?':'Посмотреть рекламу?',info,[['Да','g',()=>res(true)],['Нет','r',()=>res(false)]]))}
 let adBusy=false;
-async function adFlow(info,apply){
+async function adFlow(info,apply,key){
   if(adBusy)return false;
   adBusy=true;
   try{
@@ -115,19 +114,20 @@ async function adFlow(info,apply){
       return false;
     }
     const reward=apply()||info;
+    const visible=rewardWindows.received(key);
     save();
     render();
-    msg(reward,true);
-    showDlg(Ads.browserBonus()?'Бонус получен':'Вы посмотрели рекламу',(Ads.browserBonus()?'':'<p>Спасибо за просмотр!</p>')+'<p>'+reward+'</p>',[['Продолжить','g']]);
+    msg(reward,true,!visible);
+    if(visible)showDlg(Ads.browserBonus()?'Бонус получен':'Вы посмотрели рекламу',(Ads.browserBonus()?'':'<p>Спасибо за просмотр!</p>')+'<p>'+reward+'</p>'+rewardWindows.shortcut(key),[['Продолжить','g']]);
     return true;
   }finally{adBusy=false}
 }
 let noticeTimer;
-function msg(t,ok){
+function msg(t,ok,quiet=false){
   LOG.unshift({t:Date.now(),s:String(t),ok});
   if(LOG.length>80)LOG.pop();
   const notice=$('notice');
-  if(MD&&notice){
+  if(MD&&notice&&!quiet){
     clearTimeout(noticeTimer);
     notice.textContent=t;
     notice.style.color=ok===false?'var(--bad)':'var(--ok)';
@@ -192,7 +192,6 @@ function toggleChances(id,all){
   body.scrollTop=scroll;
   if(focused)body.querySelector('[data-a="'+focused+'"]')?.focus({preventScroll:true});
 }
-const _sh7=settingsHTML;settingsHTML=function(){const r=_sh7();r[1]=btn('chn','Шансы',0,'p w')+r[1];return r};
 const _md7=mdContent;mdContent=function(k){if(k==='ch')return chancesHTML();if(k==='log')return logHTML();return _md7(k)};
 const _om7=openM;openM=function(k){_om7(k);$('md').dataset.k=String(k).split(':')[0]};
 function slotB(sl){const id=typeof sl==='string'&&sl[0]==='b'?S.board[+sl.slice(1)]:S.eq[sl];return btn('rs:'+sl,id!=null?`<img src='${runeImg(id)}' style='height:18px;vertical-align:middle'>`:ic('rune')+' Руна',0,'p')}
@@ -259,7 +258,7 @@ function doRebirth(pass=false){
   S.pc++;S.tot=0;S.rc=50000;
   R.v=0;OFF=0;
   const k=Math.floor(Math.random()*MYTH.length);
-  S.myth[k]++;refresh();sfx('cas');FLASH=1;
+  S.myth[k]++;rewardWindows.received('m'+k);refresh();sfx('cas');FLASH=1;
   showDlg(pass?'Перерождение без сброса':'Перерождение!',
     '<p>Уровень перерождения <b>'+S.pc+'</b></p><p>+3% к деньгам и удаче<br>Лимит доски '+Math.min(3,1+S.pc)+'/3<br>Получена мифическая руна «<b style="color:'+MYTH[k].c+'">'+MYTH[k].n+'</b>»</p>',
     [['Продолжить','g']]);
@@ -339,10 +338,12 @@ async function redeem(){
     }else if(r.kind==='rune'){
       S.uq=1;refresh();reward='Руна Лидера: +'+(S.top1?70:30)+'% ко всему';
     }else return msg('Неизвестная награда. Проверьте версию игры.',false);
-    sfx('claim');save();msg(reward,true);
+    const key={money:'coin',boost:'boost',stones:'gem',potion:'p'+Number(r.id),rune:'leader'}[r.kind];
+    const visible=rewardWindows.received(key);
+    sfx('claim');save();msg(reward,true,!visible);
     if(input.isConnected){input.value='';if(MD==='set')closeM()}
     const body='<p>Код активирован.</p><p><b>Награда:</b> '+esc7(reward)+'</p>';
-    giftNotices.push(body);
+    if(visible)giftNotices.push({key,body});
     showGiftNotice();
   }catch{
     msg('Сервис кодов недоступен. Проверьте подключение.',false);
@@ -354,7 +355,7 @@ async function redeem(){
 function nugget(){const types=['gem','coin','pick'],roll=Math.random(),ty=types[roll<.4?0:roll<.75?1:2],fr=ADB[ty],cvn=document.createElement('canvas');cvn.className='nug';cvn.width=64;cvn.height=64;cvn.style.cssText='width:58px;height:58px;left:-70px;top:'+(18+Math.random()*50)+'%;transition:left 9s linear;filter:drop-shadow(0 0 8px #fff8)';
 const g=cvn.getContext('2d');let k=0;const seq=ty==='gem'?[0,1,2,3]:[0,1,2,1],iv=setInterval(()=>{const r=fr[seq[k++%seq.length]];g.clearRect(0,0,64,64);if(SHT.adb){const s=Math.min(60/r[2],60/r[3]);g.drawImage(SHT.adb,r[0],r[1],r[2],r[3],32-r[2]*s/2,32-r[3]*s/2,r[2]*s,r[3]*s)}},140);
 const info=ty==='gem'?'+1 духовный камень, +1% баланса, продажи ×2 на 10 секунд':ty==='coin'?'+10% баланса, продажи ×2 на 60 секунд':'×2 к добыче руды и скорости рабочих на 5 минут';
-cvn.onclick=async()=>{cvn.remove();clearInterval(iv);await adFlow(info,()=>{S.gc++;sfx('nug');vib(40);if(ty==='gem'){S.sp+=1;add(S.c*.01);S.mt.sell2=Math.max(Date.now(),S.mt.sell2||0)+10000}else if(ty==='coin'){add(S.c*.1);S.mt.sell2=Math.max(Date.now(),S.mt.sell2||0)+60000}else{S.mt.pick=Math.max(Date.now(),S.mt.pick||0)+300000;refresh()}return 'Получено: '+info})};
+cvn.onclick=async()=>{cvn.remove();clearInterval(iv);await adFlow(info,()=>{S.gc++;sfx('nug');vib(40);if(ty==='gem'){S.sp+=1;add(S.c*.01);S.mt.sell2=Math.max(Date.now(),S.mt.sell2||0)+10000}else if(ty==='coin'){add(S.c*.1);S.mt.sell2=Math.max(Date.now(),S.mt.sell2||0)+60000}else{S.mt.pick=Math.max(Date.now(),S.mt.pick||0)+300000;refresh()}return 'Получено: '+info},ty)};
 $('mw').appendChild(cvn);requestAnimationFrame(()=>{cvn.style.left='100%'});setTimeout(()=>{cvn.remove();clearInterval(iv)},9500)}
 const _act7=act;act=async function(a,el){const x=a.split(':'),y=x[1],i=+y,fin=()=>{save();render()};
 if((x[0]==='nv'||x[0]==='sb')&&$('panel'))$('panel').scrollTop=0;
@@ -387,13 +388,13 @@ if(a==='ad'){
     showDlg('Бонус уже действует','Доход ×'+S.bm+' ещё '+fmtT((S.be-Date.now())/1000)+'.',[['Продолжить','g']]);
     return;
   }
-  await adFlow('×2 к доходу на 2 минуты',()=>{S.bm=2;S.be=Date.now()+120000;return 'Получено: ×2 к доходу на 2 минуты'});return}
+  await adFlow('×2 к доходу на 2 минуты',()=>{S.bm=2;S.be=Date.now()+120000;return 'Получено: ×2 к доходу на 2 минуты'},'boost');return}
 if(a==='off'||a==='afk2'){
   if(a==='afk2')$('afk').style.display='none';
   const value=OFF;
   if(value>0)await adFlow('+'+fmt(value)+' монет (удвоение дохода за отсутствие)',()=>{
     add(value);OFF=Math.max(0,OFF-value);return 'Получено: +'+fmt(value)+' монет';
-  });
+  },'coin');
   return;
 }
 if(a==='pres'){
